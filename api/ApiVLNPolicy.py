@@ -79,55 +79,53 @@ class ApiVLNPolicy:
             instruction: str,
             action_history,
             step_id: int,
-            gps=None,
-            compass=None,
     ) -> str:
-        prompt = f"""
-You are controlling an embodied navigation agent in Habitat VLN-CE.
+        prompt = f"""You are a visual semantic navigation agent in a 3D indoor environment.
+        I will give you a navigation instruction and your current first-person view image.
+        Your goal is to follow the instruction and stop at the target location.
 
-Instruction:
-{instruction}
+        Available actions (choose one or more per step):
+        - MOVE_FORWARD: move forward 0.25 meters
+        - TURN_LEFT: turn left 30 degrees
+        - TURN_RIGHT: turn right 30 degrees
+        - STOP: arrive at the target, task complete
 
-Current step:
-{step_id}
+        Rules:
+        1. Before moving forward, align the path to the center of the image by turning first.
+        Only move forward when the path is centered.
+        2. Only choose TURN_LEFT or TURN_RIGHT when you are at an intersection (multiple paths available)
+        or when you are blocked by a wall/obstacle and cannot move forward. Otherwise, keep moving forward.
+        3. If the image does not change after repeated MOVE_FORWARD, you are blocked.
+        Turn to find another path.
+        4. Respond with ONLY the JSON. Include a brief "reason" field (one sentence) explaining
+        what you see and why you chose this action.
 
-Recent action history:
-{action_history}
+        Instruction: {instruction}
+        Step: {step_id}
+        Action history: {action_history}
 
-GPS:
-{gps}
-
-Compass:
-{compass}
-
-Valid actions:
-- MOVE_FORWARD
-- TURN_LEFT
-- TURN_RIGHT
-- STOP
-
-Rules:
-1. Choose only four action from the valid actions.
-2. Do not explain.
-3. Return JSON only.
-
-Expected format:
-{{"actions": ["MOVE_FORWARD"]}}
-"""
+        Return format:
+        {{"actions": ["MOVE_FORWARD"], "reason": "the doorway is centered ahead, moving forward to exit the room"}}
+        """
         return prompt
 
-    #兼容API返回格式
+    #兼容API返回格式，返回 (actions, reason)
     def parse_api_response(self, data):
+        reason = ""
+
         if isinstance(data, dict):
+            # 提取 reason
+            reason = data.get("reason", "") or data.get("reasoning", "")
+
             if "actions" in data:
                 actions = data["actions"]
                 if isinstance(actions, list):
-                    return actions
+                    return actions, reason
                 if isinstance(actions, str):
-                    return [actions]
+                    return [actions], reason
 
             if "action" in data:
-                return [data["action"]]
+                return [data["action"]], reason
 
             if "text" in data:
                 return self.parse_text_actions(data["text"])
@@ -146,10 +144,10 @@ Expected format:
 
         return self.parse_text_actions(str(data))
 
-    #从返回文本中提取动作
+    #从返回文本中提取动作，返回 (actions, reason)
     def parse_text_actions(self, text: str):
         if text is None:
-            return []
+            return [], ""
         text = str(text).strip()
         # 先尝试JSON格式
         try:
@@ -160,7 +158,7 @@ Expected format:
         # 再尝试正则格式
         pattern = r"STOP|MOVE_FORWARD|TURN_LEFT|TURN_RIGHT|MOVE FORWARD|TURN LEFT|TURN RIGHT|FORWARD|LEFT|RIGHT|FINISH|END|DONE|↑|←|→"
         matches = re.findall(pattern, text.upper())
-        return matches
+        return matches, ""
 
     #动作文本映射到habitatid
     def actions2ids(self, actions):
@@ -184,8 +182,6 @@ Expected format:
             rgb: np.ndarray,
             action_history,
             step_id: int,
-            gps=None,
-            compass=None,
     ):
 
         rgb_base64 = self.rgb2base64(rgb)
@@ -194,8 +190,6 @@ Expected format:
             instruction=instruction,
             action_history=action_history,
             step_id=step_id,
-            gps=gps,
-            compass=compass,
         )
 
         payload = {
@@ -242,10 +236,10 @@ Expected format:
                 response.raise_for_status()
                 data = response.json()
 
-                action_texts = self.parse_api_response(data)
+                action_texts, reason = self.parse_api_response(data)
                 action_ids = self.actions2ids(action_texts)
 
-                return action_ids, data
+                return action_ids, reason, data
 
             except Exception as e:
                 last_error = e
@@ -255,4 +249,4 @@ Expected format:
         print("[ApiVLNPolicy] All API retries failed. Use STOP.", flush=True)
         print(traceback.format_exc(), flush=True)
 
-        return [0], {"error": str(last_error)}
+        return [0], "", {"error": str(last_error)}

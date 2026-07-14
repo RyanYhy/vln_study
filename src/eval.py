@@ -135,7 +135,7 @@ class VLNEvaluator:
         return env
 
     #保存每一步的图像帧
-    def draw_video_frame(
+    def draw_video_frame( #  在观测图像上叠加文字信息（任务指令、场景 ID、成功状态、距离等），生成可视化帧
         self,
         observations,
         info,
@@ -235,8 +235,10 @@ class VLNEvaluator:
 
         return np.array(frame_pil)
 
-    #加载已经完成的 result.json
-    def load_done_results(self):
+    # 加载已经完成的 result.json
+    # 断点续跑机制：读取 result.json 中已完成的 episode 列表，返回 done_res（已完成的任务标识）和历史指标，避免重复运行。
+    # 用 [scene_id, episode_id, episode_instruction] 三元组判断是否已完成。
+    def load_done_results(self): 
         done_res = []
         sucs, spls, oss, ones = [], [], [], []
 
@@ -273,7 +275,7 @@ class VLNEvaluator:
 
         return done_res, sucs, spls, oss, ones
 
-    #保存单个结果
+    #保存单个结果 每个 episode 跑完后，追加一行 JSON 到 result.json
     def save_episode_result(
             self,
             scene_id,
@@ -302,40 +304,6 @@ class VLNEvaluator:
 
         with open(os.path.join(self.output_path, "result.json"), "a", encoding="utf-8") as f:
             f.write(json.dumps(result, ensure_ascii=False) + "\n")
-
-    #转化为python_list
-    def safe_to_list(self, value):
-        if value is None:
-            return None
-
-        if hasattr(value, "detach"):
-            value = value.detach().cpu().numpy()
-
-        if hasattr(value, "tolist"):
-            return value.tolist()
-
-        if isinstance(value, (list, tuple)):
-            return list(value)
-
-        try:
-            return float(value)
-        except Exception:
-            return str(value)
-
-    #取出gps和compass信息
-    def get_gps_compass_for_api(self, observations):
-        gps_for_api = None
-        compass_for_api = None
-
-        if "gps" in observations:
-            gps_for_api = self.safe_to_list(observations["gps"])
-
-        if "compass" in observations:
-            compass_for_api = self.safe_to_list(observations["compass"])
-            if isinstance(compass_for_api, list) and len(compass_for_api) > 0:
-                compass_for_api = compass_for_api[0]
-
-        return gps_for_api, compass_for_api
 
     #核心评估函数
     def eval_action(self, idx):
@@ -390,15 +358,15 @@ class VLNEvaluator:
                 env.current_episode = episode
                 observations = env.reset()
 
-                #保存初始RGB图像用于调试
-                check_dir = os.path.join(self.output_path, f"check_sim_{self.epoch}")
-                os.makedirs(check_dir, exist_ok=True)
-                try:
-                    Image.fromarray(observations["rgb"]).save(
-                        os.path.join(check_dir, f"rgb_{idx}.jpg")
-                    )
-                except Exception as e:
-                    print(f"保存初始 RGB 失败: {e}", flush=True)
+                # 保存初始RGB图像用于调试（可取消注释）
+                # check_dir = os.path.join(self.output_path, f"check_sim_{self.epoch}")
+                # os.makedirs(check_dir, exist_ok=True)
+                # try:
+                #     Image.fromarray(observations["rgb"]).save(
+                #         os.path.join(check_dir, f"rgb_{idx}.jpg")
+                #     )
+                # except Exception as e:
+                #     print(f"保存初始 RGB 失败: {e}", flush=True)
 
                 # 若保存视频，创建目录
                 if self.save_video:
@@ -418,12 +386,8 @@ class VLNEvaluator:
                         observations = env.step(0)
                         step_id += 1
                         break
-                    rgb = observations["rgb"]  # RGB图像
-                    depth = observations["depth"]  # 深度图像
-                    x, y = observations["gps"]  # GPS坐标
-                    camera_yaw = observations["compass"][0]  # 指南针（偏航角）
-                    gps_for_api, compass_for_api = self.get_gps_compass_for_api(observations)
-                    info = env.get_metrics() #可视化帧，只用于保存视频
+                    rgb = observations["rgb"]
+                    info = env.get_metrics()  # 用于可视化帧
 
                     #保存视频
                     if self.save_video:
@@ -443,16 +407,14 @@ class VLNEvaluator:
                     #如果没有待执行动作，则调用 API 大模型
                     if len(action_seq) == 0:
                         try:
-                            action_seq, raw_api_response = self.api_policy.predict(
+                            action_seq, reason, raw_api_response = self.api_policy.predict(
                                 instruction=episode_instruction,
                                 rgb=rgb,
                                 action_history=action_history[-self.api_history_len:],
                                 step_id=step_id,
-                                gps=gps_for_api,
-                                compass=compass_for_api,
                             )
 
-                            print(f"[step {step_id}] API raw response: {raw_api_response}", flush=True)
+                            print(f"[step {step_id}] reason: {reason}", flush=True)
                             print(f"[step {step_id}] parsed action_seq: {action_seq}", flush=True)
 
                         except Exception as e:
@@ -479,6 +441,7 @@ class VLNEvaluator:
                     step_id += 1
 
                 metrics = env.get_metrics()
+                # env.get_metrics()是Habitat 内部自动计算的所有指标的快照
                 if self.save_video:
                     try:
                         images_to_video(
