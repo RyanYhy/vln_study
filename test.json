@@ -1,0 +1,37 @@
+{
+  "choices": [
+    {
+      "message": {
+        "content": "{\"actions\": [\"MOVE_FORWARD\"], \"reason\": \"The doorway is centered ahead, and I need to exit the bedroom; moving forward aligns with the instruction to leave the room.\"}",
+        "reasoning_content": "",
+        "role": "assistant"
+      },
+      "finish_reason": "stop",
+      "index": 0,
+      "logprobs": null
+    }
+  ],
+  "object": "chat.completion",
+  "usage": {
+    "prompt_tokens": 620,
+    "completion_tokens": 39,
+    "total_tokens": 659,
+    "completion_tokens_details": {
+      "text_tokens": 39
+    },
+    "prompt_tokens_details": {
+      "image_tokens": 302,
+      "text_tokens": 318,
+      "cached_tokens": 0
+    }
+  },
+  "created": 1784098226,
+  "system_fingerprint": null,
+  "model": "qwen3-vl-plus",
+  "id": "chatcmpl-12cf8f69-5580-9710-a31d-4bbeb5669f80"
+}
+
+
+// 解析结果:
+//   reason:      The doorway is centered ahead, and I need to exit the bedroom; moving forward aligns with the instruction to leave the room.
+//   action_ids:  [1]

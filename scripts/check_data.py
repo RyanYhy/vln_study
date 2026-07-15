@@ -50,5 +50,5 @@ for i, ep in enumerate(episodes):
     print()
 
     # 只想看前 N 个可放开这行
-    # if i >= 4:
-    #     break
+    if i >= 4:
+        break
