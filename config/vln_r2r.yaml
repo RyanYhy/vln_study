@@ -24,7 +24,7 @@ habitat:
           rgb_sensor:
             width: 640
             height: 480
-            hfov: 79
+            hfov: 120
           depth_sensor:
             width: 640
             height: 480

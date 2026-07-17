@@ -407,7 +407,7 @@ class VLNEvaluator:
                     #如果没有待执行动作，则调用 API 大模型
                     if len(action_seq) == 0:
                         try:
-                            action_seq, reason, raw_api_response = self.api_policy.predict(
+                            action_seq, reason, prompt_text, raw_api_response, _ = self.api_policy.predict(
                                 instruction=episode_instruction,
                                 rgb=rgb,
                                 action_history=action_history[-self.api_history_len:],
@@ -509,7 +509,7 @@ def main():
     parser.add_argument("--api_key", type=str, default="REMOVED_API_KEY", help="api_key")
     parser.add_argument("--api_timeout", type=int, default=120)
     parser.add_argument("--api_retry", type=int, default=2)
-    parser.add_argument("--api_max_actions", type=int, default=4)
+    parser.add_argument("--api_max_actions", type=int, default=2)
     parser.add_argument("--api_history_len", type=int, default=10)
 
     parser.add_argument("--save_video", action="store_true", default=True)
