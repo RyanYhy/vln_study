@@ -12,15 +12,18 @@ import numpy as np
 import traceback
 import habitat
 import argparse
+import cv2
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 from omegaconf import OmegaConf
 from api.ApiVLNPolicy import ApiVLNPolicy
 
 from habitat import Env
 from habitat_extensions import measures
 from habitat_baselines.config.default import get_config as get_habitat_config
-from habitat.utils.visualizations.utils import images_to_video, observations_to_image
+from habitat.utils.visualizations.utils import images_to_video
+from habitat.utils.visualizations import maps as habitat_maps
+from habitat_extensions import maps as vln_maps
 from habitat.config.default_structured_configs import (
     CollisionsMeasurementConfig,
     FogOfWarConfig,
@@ -71,6 +74,120 @@ class VLNEvaluatorTest:
         self.id_to_action_name = {
             0: "STOP", 1: "MOVE_FORWARD", 2: "TURN_LEFT", 3: "TURN_RIGHT",
         }
+
+    # ─── 自定义视频帧：RGB + 文字面板 + 地图 ───
+    def _build_frame(self, rgb, info, action_name, reason,
+                     episode_id=None, instruction=None):
+        """拼接: RGB(左) | 文字面板(右上) + 地图(右下)"""
+        h, w = rgb.shape[:2]
+        panel_w = max(int(w * 0.75), 480)
+        text_h = int(h * 0.35)            # 文字面板占 35%
+        map_h = h - text_h                 # 地图占 65%
+
+        text_panel = self._draw_text_panel(panel_w, text_h, action_name, reason,
+                                           episode_id, instruction)
+        map_panel = self._draw_map_panel(info, panel_w, map_h)
+        right_panel = np.vstack([text_panel, map_panel])
+        return np.hstack([rgb, right_panel])
+
+    def _draw_text_panel(self, w, h, action_name, reason,
+                         episode_id=None, instruction=None):
+        """黑底 + episode/instruction + action + reason"""
+        panel = Image.new("RGB", (w, h), (0, 0, 0))
+        draw = ImageDraw.Draw(panel)
+
+        try:
+            font_info = ImageFont.truetype("simhei.ttf", int(h * 0.09))
+            font_action = ImageFont.truetype("simhei.ttf", int(h * 0.14))
+            font_reason = ImageFont.truetype("simhei.ttf", int(h * 0.10))
+        except Exception:
+            font_info = font_action = font_reason = ImageFont.load_default()
+
+        if not action_name:
+            action_name = "ERROR"
+        if not reason:
+            reason = "ERROR: no reason returned"
+        # 清理特殊 Unicode 字符，避免 PIL 字体编码报错
+        reason = reason.replace('—', '--').replace('–', '-').replace('‘', "'").replace('’', "'").replace('“', '"').replace('”', '"')
+        if instruction:
+            instruction = instruction.replace('—', '--').replace('–', '-')
+
+        line_h = int(h * 0.10)
+        chars_per_line = max(w // (int(h * 0.09) // 2), 25)
+        y = 4
+
+        # ── 第 1 行: Episode ID ──
+        ep_text = f"Ep {episode_id}" if episode_id is not None else "Ep N/A"
+        draw.text((6, y), ep_text, fill=(160, 160, 160), font=font_info)
+        y += line_h
+
+        # ── 第 2-3 行: Instruction ──
+        if instruction:
+            inst_lines = self._wrap_text(f"Inst: {instruction}", chars_per_line)
+            for line in inst_lines[:2]:
+                draw.text((6, y), line, fill=(220, 220, 220), font=font_info)
+                y += line_h
+
+        # ── 分隔线 ──
+        draw.line([(6, y), (w - 6, y)], fill=(60, 60, 60), width=1)
+        y += 3
+
+        # ── Action ──
+        draw.text((6, y), f"Action: {action_name}", fill=(0, 255, 0), font=font_action)
+        y += int(h * 0.15)
+
+        # ── Reason ──
+        reason_lines = self._wrap_text(f"Reason: {reason}", chars_per_line)
+        for line in reason_lines[:2]:
+            if y > h - line_h:
+                break
+            draw.text((6, y), line, fill=(200, 200, 200), font=font_reason)
+            y += line_h
+
+        return np.array(panel)
+
+    @staticmethod
+    def _draw_map_panel(info, w, h):
+        """从 info 取地图，上色，缩放"""
+        top_down = info.get("top_down_map")
+        if top_down is None:
+            return np.zeros((h, w, 3), dtype=np.uint8)
+
+        map_data = top_down["map"]
+        fog_mask = top_down.get("fog_of_war_mask")
+        agent_pos_raw = top_down.get("agent_map_coord", (0, 0))
+        # 安全展平为两个 int
+        agent_pos_flat = np.array(agent_pos_raw).flatten()
+        agent_pos = (int(agent_pos_flat[0]), int(agent_pos_flat[1]))
+        agent_angle_raw = top_down.get("agent_angle", 0)
+        agent_angle = float(np.array(agent_angle_raw).flatten()[0])
+        meters_per_px = top_down.get("meters_per_px", 0.01)
+
+        # 上色 + 战争迷雾
+        map_img = vln_maps.colorize_top_down_map(map_data, fog_mask)
+        map_img = map_img.copy()  # 避免修改原图
+
+        # 画 agent
+        agent_radius = max(3, int(0.15 / meters_per_px))
+        habitat_maps.draw_agent(map_img, agent_pos, agent_angle, agent_radius)
+
+        map_img = cv2.resize(map_img, (w, h))
+        return map_img
+
+    @staticmethod
+    def _wrap_text(text, max_chars):
+        """简单等宽换行"""
+        words = text.split()
+        lines, cur = [], ""
+        for word in words:
+            if len(cur) + len(word) + 1 <= max_chars or not cur:
+                cur = cur + " " + word if cur else word
+            else:
+                lines.append(cur)
+                cur = word
+        if cur:
+            lines.append(cur)
+        return lines if lines else [text]
 
     def config_env(self):
         env = Env(config=self.config)
@@ -176,12 +293,26 @@ class VLNEvaluatorTest:
                     action_history = []
                     api_failures = 0
                     step_records = []
+                    current_reason = ""  # 最近一次 API 返回的 reason
 
                     # 导航循环
                     while not env.episode_over:
                         if step_id >= 50:
                             print(f"[step {step_id}] max 50, STOP", flush=True)
                             action_history.append("STOP")
+                            if self.save_video:
+                                step_dir = os.path.join(ep_dir, f"step_{step_id:03d}")
+                                os.makedirs(step_dir, exist_ok=True)
+                                try:
+                                    frame = self._build_frame(
+                                        observations["rgb"], env.get_metrics(),
+                                        "STOP", "max steps reached",
+                                        episode_id, episode_instruction)
+                                    vis_frames.append(frame)
+                                    Image.fromarray(frame).save(
+                                        os.path.join(step_dir, "frame.jpg"))
+                                except Exception as e:
+                                    print(f"[step {step_id}] frame save error: {e}", flush=True)
                             observations = env.step(0)
                             step_id += 1
                             break
@@ -189,12 +320,9 @@ class VLNEvaluatorTest:
                         rgb = observations["rgb"]
                         info = env.get_metrics()
 
-                        if self.save_video:
-                            try:
-                                frame = observations_to_image({"rgb": rgb}, info)
-                                vis_frames.append(frame)
-                            except Exception:
-                                pass
+                        # 每步都建目录
+                        step_dir = os.path.join(ep_dir, f"step_{step_id:03d}")
+                        os.makedirs(step_dir, exist_ok=True)
 
                         # 调 API
                         new_api_call = False
@@ -217,11 +345,12 @@ class VLNEvaluatorTest:
                                 action_seq = [0]
 
                             if len(action_seq) == 0:
+                                reason = reason or "WARNING: empty action list"
                                 action_seq = [0]
 
-                            # 保存 API 调用的输入输出
-                            step_dir = os.path.join(ep_dir, f"step_{step_id:03d}")
-                            os.makedirs(step_dir, exist_ok=True)
+                            current_reason = reason
+
+                            # API 调用时保存输入输出
                             Image.fromarray(rgb).save(os.path.join(step_dir, "rgb.jpg"))
                             with open(os.path.join(step_dir, "prompt.txt"), "w") as f:
                                 f.write(prompt_text)
@@ -242,14 +371,26 @@ class VLNEvaluatorTest:
                         action_name = self.id_to_action_name.get(action, str(action))
                         action_history.append(action_name)
 
+                        # 生成帧（在执行前，用当前画面 + 即将执行的动作）
+                        if self.save_video:
+                            try:
+                                frame = self._build_frame(
+                                    rgb, info, action_name, current_reason,
+                                    episode_id, episode_instruction)
+                                vis_frames.append(frame)
+                                Image.fromarray(frame).save(
+                                    os.path.join(step_dir, "frame.jpg"))
+                            except Exception as e:
+                                print(f"[step {step_id}] frame save error: {e}", flush=True)
+
                         record = {
                             "step": step_id,
                             "action": action_name,
                             "from_api_call": new_api_call,
                         }
                         if new_api_call:
-                            record["reason"] = reason
-                            record["actions_batch"] = list(action_seq)  # pop 之后剩下的
+                            record["reason"] = current_reason
+                            record["actions_batch"] = list(action_seq)
                         step_records.append(record)
 
                         print(f"[step {step_id}] exec: {action_name}", flush=True)

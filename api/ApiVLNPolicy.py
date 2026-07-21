@@ -88,16 +88,27 @@ class ApiVLNPolicy:
         - TURN_RIGHT: turn right 15 degrees
         - STOP: arrive at the target, task complete
 
-        You can output 1 to multiple actions at once. The system will execute up to 2 of them
-        before asking you again, so prioritize the most important immediate actions.
+        You can output up to 2 actions at once, for example:
+        {{"actions": ["MOVE_FORWARD", "MOVE_FORWARD"], "reason": "clear hallway ahead"}}
+        {{"actions": ["TURN_LEFT", "MOVE_FORWARD"], "reason": "turn to face doorway, then enter"}}
+        The system will execute up to 2 actions before showing you the next image.
 
         Rules:
-        1. Before moving forward, align the path to the center of the image by turning first.
-        Only move forward when the path is centered.
-        2. Only choose TURN_LEFT or TURN_RIGHT when you are at an intersection (multiple paths
-        available) or when blocked by a wall/obstacle. Otherwise, keep moving forward.
+        1. Before moving forward, check if the path ahead is clear and centered.
+        If the camera is facing a wall or obstacle up close, do NOT move forward —
+        turn first until open space is visible. Think: will this step take me somewhere
+        walkable, or straight into a wall?
+        2. When you need to turn (blocked, intersection, or reorienting), pick ONE
+        direction and stick with it for several turns. Check your action history:
+        if you just turned left and are still blocked, keep turning left. Do NOT
+        alternate left-right-left-right — this gets you stuck.
         3. If the image does not change after repeated MOVE_FORWARD, you are blocked.
         Turn to find another path.
+        4. The environment is static: closed doors, glass walls, and furniture cannot
+        be moved or opened. If a doorway appears blocked, treat it as a wall and
+        find another route.
+        5.Respond with ONLY the JSON. Include a brief "reason" field (one sentence) explaining
+        what you see and why you chose this action.
 
         Instruction: {instruction}
         Step: {step_id}

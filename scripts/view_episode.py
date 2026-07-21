@@ -1,6 +1,6 @@
 """
 Habitat 可视化查看器 — 键盘控制，走 YAML 配置的离散动作
-W=前进  A=左转  D=右转  S=STOP  N=下一个  Q=退出
+W=前进  A=左转  D=右转  S=STOP  SPACE=保存当前图  N=下一个  Q=退出
 """
 import sys
 import os
@@ -9,10 +9,14 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 
 import habitat
 import cv2
+import numpy as np
+from PIL import Image
 from habitat_baselines.config.default import get_config as get_habitat_config
 from habitat_extensions import measures
 
 MAX_STEPS = 500
+SAVE_DIR = "view_episode_frames"
+JPEG_QUALITY = 85
 
 ACTION_MAP = {
     ord('w'): 1,  # MOVE_FORWARD  (步长、转角由 YAML 决定)
@@ -29,11 +33,19 @@ env = habitat.Env(config=config)
 episodes = list(env.episodes)
 
 print(f"共 {len(episodes)} 个 episode")
-print("W=前进  A=左转  D=右转  S=STOP  N=下一个  Q=退出\n")
+print("W=前进  A=左转  D=右转  S=STOP  SPACE=保存当前图  N=下一个  Q=退出\n")
+
+TARGET_EPISODE_ID = 8  # None 表示跑所有，设数字则只跑指定 episode
 
 ep_idx = 0
 while ep_idx < len(episodes):
     episode = episodes[ep_idx]
+
+    # 按 episode_id 筛选
+    if TARGET_EPISODE_ID is not None and episode.episode_id != TARGET_EPISODE_ID:
+        ep_idx += 1
+        continue
+
     env.current_episode = episode
     observations = env.reset()
 
@@ -57,7 +69,7 @@ while ep_idx < len(episodes):
             f"Scene: {scene_id}  Ep: {episode.episode_id}  Step: {step}",
             f"Dist: {dist:.2f}m {'(SUCCESS!)' if dist < 3.0 else ''}",
             f"Instruction: {instruction[:80]}",
-            f"W=fwd A=left D=right S=stop N=next Q=quit",
+            f"W=fwd A=left D=right S=stop SPACE=save N=next Q=quit",
         ]
         for i, line in enumerate(lines):
             cv2.putText(rgb_bgr, line, (10, 22 + i * 20),
@@ -72,6 +84,14 @@ while ep_idx < len(episodes):
             sys.exit(0)
         if key == ord('n'):
             break
+        if key == ord(' '):
+            os.makedirs(SAVE_DIR, exist_ok=True)
+            filename = f"ep{episode.episode_id}_step{step:03d}.jpg"
+            save_path = os.path.join(SAVE_DIR, filename)
+            image = Image.fromarray(observations["rgb"].astype(np.uint8)).convert("RGB")
+            image.save(save_path, format="JPEG", quality=JPEG_QUALITY)
+            print(f"\n  saved current API image: {save_path}")
+            continue
 
         action = ACTION_MAP.get(key, -1)
         if action < 0:
