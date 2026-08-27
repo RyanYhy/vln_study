@@ -1,3 +1,6 @@
+"""
+eval_legacy.py — 旧评估入口（保留兼容）。新实验请使用 src/eval_*.py。
+"""
 import sys
 import os
 # 将上级目录添加到系统路径，便于导入自定义模块
@@ -16,7 +19,7 @@ from PIL import Image, ImageDraw, ImageFont
 from typing import Any
 from rich import prompt
 from omegaconf import OmegaConf
-from api.ApiVLNPolicy import ApiVLNPolicy
+from api.baseline import ApiVLNPolicy
 
 from habitat import logger, Env
 from habitat_extensions import measures
@@ -503,10 +506,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--habitat_config_path", type=str, default='config/vln_r2r.yaml', help="Habitat配置文件路径")
     parser.add_argument("--eval_split", type=str, default='val_unseen', help="评估数据集分割")
-    parser.add_argument("--output_path", type=str, default='./results/val_unseen/streamvln', help="结果输出路径")
-    parser.add_argument("--api_model", type=str, default="qwen3-vl-plus", help="模型名称") # qwen3-vl-plus
-    parser.add_argument("--api_url", type=str, default="https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions", help="模型地址")
-    parser.add_argument("--api_key", type=str, default="REMOVED_API_KEY", help="api_key")
+    parser.add_argument("--output_path", type=str, default='./results/val_unseen/legacy_streamvln', help="结果输出路径")
+    parser.add_argument("--api_model", type=str, default=os.environ.get("API_MODEL", "qwen3-vl-plus"), help="模型名称")
+    parser.add_argument("--api_url", type=str, default=os.environ.get("API_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"), help="模型地址")
+    parser.add_argument("--api_key", type=str, default=os.environ.get("API_KEY", ""), help="api_key")
     parser.add_argument("--api_timeout", type=int, default=120)
     parser.add_argument("--api_retry", type=int, default=2)
     parser.add_argument("--api_max_actions", type=int, default=2)

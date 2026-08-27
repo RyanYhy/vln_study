@@ -1,5 +1,5 @@
 """
-eval_test.py — 带完整过程记录的评估脚本，支持重复跑
+eval_gpt.py — gpt 实验（换模型对照）
 每个 step 保存: RGB 图像 / prompt 文本 / API 返回 (action + reason)
 """
 import sys
@@ -16,7 +16,7 @@ import cv2
 
 from PIL import Image, ImageDraw, ImageFont
 from omegaconf import OmegaConf
-from api.ApiVLNPolicy import ApiVLNPolicy
+from api.gpt import ApiVLNPolicy
 
 from habitat import Env
 from habitat_extensions import measures
@@ -462,12 +462,15 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--habitat_config_path", default='config/vln_r2r.yaml')
     parser.add_argument("--eval_split", default='val_unseen')
-    parser.add_argument("--output_path", default='./results/val_unseen/eval_test')
-    parser.add_argument("--api_model", default="qwen3-vl-plus")
+    parser.add_argument("--output_path", default='./results/val_unseen/gpt')
+    parser.add_argument("--api_model",
+                        default=os.environ.get("API_MODEL", "gpt-5.5"))
     parser.add_argument("--api_url",
-                        default="https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions")
+                        default=os.environ.get(
+                            "API_URL",
+                            "https://hub.fastone.cc/v1/chat/completions"))
     parser.add_argument("--api_key",
-                        default="REMOVED_API_KEY")
+                        default=os.environ.get("API_KEY", ""))
     parser.add_argument("--api_timeout", type=int, default=120)
     parser.add_argument("--api_retry", type=int, default=2)
     parser.add_argument("--api_max_actions", type=int, default=2,

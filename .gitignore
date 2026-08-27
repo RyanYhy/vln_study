@@ -1,6 +1,10 @@
 *.mp4
 data/
 results/
-test_advanced/
-view_episode_frames/
-
+experiments/
+assets/view_episode_frames/
+.env
+__pycache__/
+*.pyc
+.idea/
+.vscode/

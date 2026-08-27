@@ -8,7 +8,8 @@ import traceback
 import numpy as np
 
 from PIL import Image
-#Qwen3
+
+
 class ApiVLNPolicy:
     def __init__(
         self,
@@ -33,14 +34,12 @@ class ApiVLNPolicy:
             "TURN_RIGHT": 3,
         }
 
-    #rbg格式转化为base64编码
-    def rgb2base64(self, rgb: np.ndarray)->str:
+    def rgb2base64(self, rgb: np.ndarray) -> str:
         image = Image.fromarray(rgb.astype(np.uint8)).convert("RGB")
         buffer = io.BytesIO()
         image.save(buffer, format="JPEG", quality=85)
         return base64.b64encode(buffer.getvalue()).decode("utf-8")
 
-    #统一API写法
     def normalize_action(self, action: str) -> str:
         if action is None:
             return ""
@@ -52,19 +51,16 @@ class ApiVLNPolicy:
             "FINISH": "STOP",
             "END": "STOP",
             "DONE": "STOP",
-
             "MOVE_FORWARD": "MOVE_FORWARD",
             "FORWARD": "MOVE_FORWARD",
             "MOVE": "MOVE_FORWARD",
             "GO_FORWARD": "MOVE_FORWARD",
             "MOVE FORWARD": "MOVE_FORWARD",
             "↑": "MOVE_FORWARD",
-
             "TURN_LEFT": "TURN_LEFT",
             "LEFT": "TURN_LEFT",
             "TURN LEFT": "TURN_LEFT",
             "←": "TURN_LEFT",
-
             "TURN_RIGHT": "TURN_RIGHT",
             "RIGHT": "TURN_RIGHT",
             "TURN RIGHT": "TURN_RIGHT",
@@ -73,31 +69,45 @@ class ApiVLNPolicy:
 
         return mapping.get(action, "")
 
-    #创建prompt
     def build_prompt(
-            self,
-            instruction: str,
-            action_history,
-            step_id: int,
+        self,
+        instruction: str,
+        action_history,
+        step_id: int,
     ) -> str:
         prompt = f"""You are a visual semantic navigation agent in a 3D indoor environment.
         I will give you a navigation instruction and your current first-person view image.
         Your goal is to follow the instruction and stop at the target location.
 
-        Available actions (choose one or more per step):
+        First, analyze the image: identify walkable paths (hallways, doorways, open spaces),
+        obstacles (walls, furniture), and landmarks relevant to the instruction.
+
+        Available actions:
         - MOVE_FORWARD: move forward 0.25 meters
         - TURN_LEFT: turn left 15 degrees
         - TURN_RIGHT: turn right 15 degrees
         - STOP: arrive at the target, task complete
 
+        You can output up to 2 actions at once, for example:
+        {{"actions": ["MOVE_FORWARD", "MOVE_FORWARD"], "reason": "clear hallway ahead"}}
+        {{"actions": ["TURN_LEFT", "MOVE_FORWARD"], "reason": "turn to face doorway, then enter"}}
+        The system will execute up to 2 actions before showing you the next image.
+
         Rules:
-        1. Before moving forward, align the path to the center of the image by turning first.
-        Only move forward when the path is centered.
-        2. Only choose TURN_LEFT or TURN_RIGHT when you are at an intersection (multiple paths available)
-        or when you are blocked by a wall/obstacle and cannot move forward. Otherwise, keep moving forward.
+        1. Before moving forward, check if the path ahead is clear and centered.
+        If the camera is facing a wall or obstacle up close, do NOT move forward —
+        turn first until open space is visible. Think: will this step take me somewhere
+        walkable, or straight into a wall?
+        2. When you need to turn (blocked, intersection, or reorienting), pick ONE
+        direction and stick with it for several turns. Check your action history:
+        if you just turned left and are still blocked, keep turning left. Do NOT
+        alternate left-right-left-right — this gets you stuck.
         3. If the image does not change after repeated MOVE_FORWARD, you are blocked.
         Turn to find another path.
-        4. Respond with ONLY the JSON. Include a brief "reason" field (one sentence) explaining
+        4. The environment is static: closed doors, glass walls, and furniture cannot
+        be moved or opened. If a doorway appears blocked, treat it as a wall and
+        find another route.
+        5.Respond with ONLY the JSON. Include a brief "reason" field (one sentence) explaining
         what you see and why you chose this action.
 
         Instruction: {instruction}
@@ -105,85 +115,97 @@ class ApiVLNPolicy:
         Action history: {action_history}
 
         Return format:
-        {{"actions": ["MOVE_FORWARD"], "reason": "the doorway is centered ahead, moving forward to exit the room"}}
+        {{"actions": ["MOVE_FORWARD", "MOVE_FORWARD"], "reason": "the doorway is centered and clear ahead, moving forward twice to approach it"}}
         """
         return prompt
 
-    #兼容API返回格式，返回 (actions, reason)
+    # ─── 解析核心，返回 (actions, reason, parse_method) ───
     def parse_api_response(self, data):
+        """parse_method: 'actions_key' | 'action_key' | 'text_json' | 'text_regex' |
+                          'content_json' | 'content_regex' | 'choices_json' |
+                          'choices_regex' | 'dict_json' | 'dict_regex' | 'string_regex'"""
         reason = ""
 
         if isinstance(data, dict):
-            # 提取 reason
             reason = data.get("reason", "") or data.get("reasoning", "")
 
             if "actions" in data:
                 actions = data["actions"]
                 if isinstance(actions, list):
-                    return actions, reason
+                    return actions, reason, "actions_key"
                 if isinstance(actions, str):
-                    return [actions], reason
+                    return [actions], reason, "actions_key"
 
             if "action" in data:
-                return [data["action"]], reason
+                return [data["action"]], reason, "action_key"
 
             if "text" in data:
-                return self.parse_text_actions(data["text"])
+                actions, _, method = self.parse_text_actions(data["text"])
+                return actions, reason or _, method
 
             if "content" in data:
-                return self.parse_text_actions(data["content"])
+                actions, _, method = self.parse_text_actions(data["content"])
+                return actions, reason or _, method
 
             if "choices" in data:
                 try:
                     content = data["choices"][0]["message"]["content"]
-                    return self.parse_text_actions(content)
+                    actions, _, method = self.parse_text_actions(content)
+                    return actions, reason or _, method
                 except Exception:
-                    return self.parse_text_actions(str(data))
+                    actions, _, method = self.parse_text_actions(str(data))
+                    return actions, reason or _, method
 
-            return self.parse_text_actions(str(data))
+            actions, _, method = self.parse_text_actions(str(data))
+            return actions, reason or _, method
 
-        return self.parse_text_actions(str(data))
+        actions, _, method = self.parse_text_actions(str(data))
+        return actions, reason or _, method
 
-    #从返回文本中提取动作，返回 (actions, reason)
     def parse_text_actions(self, text: str):
+        """返回 (actions, reason, parse_method)
+        parse_method: 'json' 或 'regex'"""
         if text is None:
-            return [], ""
+            return [], "", "regex"
+
         text = str(text).strip()
-        # 先尝试JSON格式
+
+        # 剥离 markdown 代码块
+        md_pattern = r'```(?:json)?\s*\n?(.*?)\n?```'
+        md_match = re.search(md_pattern, text, re.DOTALL)
+        if md_match:
+            text = md_match.group(1).strip()
+
+        # 先尝试 JSON
         try:
             obj = json.loads(text)
-            return self.parse_api_response(obj)
+            actions, reason, _ = self.parse_api_response(obj)
+            return actions, reason, "json"
         except Exception:
             pass
-        # 再尝试正则格式
+
+        # 正则兜底
         pattern = r"STOP|MOVE_FORWARD|TURN_LEFT|TURN_RIGHT|MOVE FORWARD|TURN LEFT|TURN RIGHT|FORWARD|LEFT|RIGHT|FINISH|END|DONE|↑|←|→"
         matches = re.findall(pattern, text.upper())
-        return matches, ""
+        return matches, "", "regex"
 
-    #动作文本映射到habitatid
     def actions2ids(self, actions):
         action_ids = []
-
         for action in actions:
             normalized = self.normalize_action(action)
             if normalized in self.actions2idx:
                 action_ids.append(self.actions2idx[normalized])
-
         if len(action_ids) == 0:
-            # 如果模型没返回合法动作，默认 STOP，避免死循环
             action_ids = [0]
+        return action_ids[:self.max_actions]
 
-        return action_ids[: self.max_actions]
-
-    #返回action_id和API原始response
     def predict(
-            self,
-            instruction: str,
-            rgb: np.ndarray,
-            action_history,
-            step_id: int,
+        self,
+        instruction: str,
+        rgb: np.ndarray,
+        action_history,
+        step_id: int,
     ):
-
         rgb_base64 = self.rgb2base64(rgb)
 
         prompt = self.build_prompt(
@@ -198,10 +220,7 @@ class ApiVLNPolicy:
                 {
                     "role": "user",
                     "content": [
-                        {
-                            "type": "text",
-                            "text": prompt,
-                        },
+                        {"type": "text", "text": prompt},
                         {
                             "type": "image_url",
                             "image_url": {
@@ -213,13 +232,9 @@ class ApiVLNPolicy:
             ],
             "temperature": 0,
             "max_tokens": 1280,
-            "enable_thinking": False,
         }
 
-        headers = {
-            "Content-Type": "application/json",
-        }
-
+        headers = {"Content-Type": "application/json"}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
 
@@ -236,10 +251,10 @@ class ApiVLNPolicy:
                 response.raise_for_status()
                 data = response.json()
 
-                action_texts, reason = self.parse_api_response(data)
+                action_texts, reason, parse_method = self.parse_api_response(data)
                 action_ids = self.actions2ids(action_texts)
 
-                return action_ids, reason, prompt, data
+                return action_ids, reason, prompt, data, parse_method
 
             except Exception as e:
                 last_error = e
@@ -249,4 +264,4 @@ class ApiVLNPolicy:
         print("[ApiVLNPolicy] All API retries failed. Use STOP.", flush=True)
         print(traceback.format_exc(), flush=True)
 
-        return [0], "", "", {"error": str(last_error)}
+        return [0], "", "", {"error": str(last_error)}, "api_error"

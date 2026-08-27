@@ -15,7 +15,7 @@ from habitat_baselines.config.default import get_config as get_habitat_config
 from habitat_extensions import measures
 
 MAX_STEPS = 500
-SAVE_DIR = "view_episode_frames"
+SAVE_DIR = "assets/view_episode_frames"
 JPEG_QUALITY = 85
 
 ACTION_MAP = {
@@ -35,7 +35,7 @@ episodes = list(env.episodes)
 print(f"共 {len(episodes)} 个 episode")
 print("W=前进  A=左转  D=右转  S=STOP  SPACE=保存当前图  N=下一个  Q=退出\n")
 
-TARGET_EPISODE_ID = 8  # None 表示跑所有，设数字则只跑指定 episode
+TARGET_EPISODE_ID = 11  # None 表示跑所有，设数字则只跑指定 episode
 
 ep_idx = 0
 while ep_idx < len(episodes):

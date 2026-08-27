@@ -11,13 +11,16 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 import habitat
 from habitat_baselines.config.default import get_config as get_habitat_config
 from habitat_extensions import measures  # 注册自定义指标（OracleSuccess等）
-from api.ApiVLNPolicy import ApiVLNPolicy
+from api.baseline import ApiVLNPolicy
 
-# ===== 修改这里 =====
-API_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
-API_KEY = "REMOVED_API_KEY"
-API_MODEL = "qwen3-vl-plus"
-# ===================
+# ===== 通过环境变量配置（也可直接改这里）=====
+API_URL = os.environ.get(
+    "API_URL",
+    "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+)
+API_KEY = os.environ.get("API_KEY", "")
+API_MODEL = os.environ.get("API_MODEL", "qwen3-vl-plus")
+# ============================================
 
 # 1. 初始化 Habitat，取第一个 episode 的第一帧
 print("初始化 Habitat 环境...")
