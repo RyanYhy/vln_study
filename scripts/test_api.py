@@ -16,14 +16,14 @@ from api.dotenv_util import load_project_env
 
 load_project_env()
 
-# ===== 通过环境变量 / .env 配置（也可直接改这里）=====
+# ===== 通过环境变量 / .env 配置（不要把 key 写进源码）=====
 API_URL = os.environ.get(
     "API_URL",
     "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
 )
 API_KEY = os.environ.get("API_KEY", "")
 API_MODEL = os.environ.get("API_MODEL", "qwen3-vl-plus")
-# ============================================
+# =================================================
 
 # 1. 初始化 Habitat，取第一个 episode 的第一帧
 print("初始化 Habitat 环境...")
