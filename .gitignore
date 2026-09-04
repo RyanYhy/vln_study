@@ -1,6 +1,7 @@
 *.mp4
 data/
 results/
+topics/*/results/
 experiments/
 assets/view_episode_frames/
 .env

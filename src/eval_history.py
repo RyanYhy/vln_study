@@ -17,6 +17,9 @@ import cv2
 from PIL import Image, ImageDraw, ImageFont
 from omegaconf import OmegaConf
 from api.history import ApiVLNPolicy
+from api.dotenv_util import load_project_env
+
+load_project_env()
 
 from habitat import Env
 from habitat_extensions import measures

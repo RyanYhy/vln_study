@@ -8,10 +8,18 @@
 
 ```bash
 cd .
-cp .env.example .env          # 填入 API_KEY / API_URL / API_MODEL
-set -a && source .env && set +a
 
-# 跑 baseline（示例：只跑 episode 1）
+# 首次：复制并编辑 .env，填入 API_KEY（只需一次）
+cp .env.example .env
+
+# 之后直接跑即可（脚本会自动读取 .env，不用 source）
+
+# 推荐：topic 目录（每次 run 带时间戳，不覆盖）
+python topics/spatial_cn/run.py --episode_ids 1 --max_episodes 1 --tag v1
+python topics/eval_spatial/run.py --episode_ids 1 --max_episodes 1 --tag v1
+python topics/baseline/run.py --episode_ids 1 --max_episodes 1
+
+# 旧入口（仍可用）
 python src/eval_baseline.py --episode_ids 1 --max_episodes 1
 ```
 
@@ -21,8 +29,18 @@ python src/eval_baseline.py --episode_ids 1 --max_episodes 1
 
 ```
 vln/
-├── api/                 # 各实验策略（Prompt + API）
-├── src/                 # 评估入口 eval_<exp_id>.py
+├── topics/              # 研究方向（policy + run + results/）
+│   ├── baseline/
+│   ├── spatial_cn/
+│   ├── eval_spatial/
+│   ├── eval_spatial_alias/
+│   ├── eval_spatial_subgoal/
+│   └── eval_spatial_stop/
+├── api/                 # 旧策略（兼容；新实验请用 topics/）
+├── src/
+│   ├── evaluator.py     # 共享 Habitat 循环 + ModelTurn 审计输出
+│   ├── model_turn.py
+│   └── policy_base.py
 ├── config/              # Habitat 配置
 ├── scripts/             # 键盘操控、API 单测、可视化
 ├── experiments/         # 探索性小实验（多视角、图像标注）
@@ -35,21 +53,25 @@ vln/
 
 ## 实验一览
 
-| 实验 ID | 入口 | 策略 | 说明 |
-|---------|------|------|------|
-| `baseline` | `src/eval_baseline.py` | `api/baseline.py` | 单帧 RGB + 动作历史 |
-| `spatial_cn` | `src/eval_spatial_cn.py` | `api/spatial_cn.py` | 中文空间对齐 / 子目标 |
-| `history` | `src/eval_history.py` | `api/history.py` | 历史 RGB 帧 |
-| `costmap` | `src/eval_costmap.py` | `api/costmap.py` | 局部可通行图 |
-| `gpt` | `src/eval_gpt.py` | `api/gpt.py` | 换模型对照 |
-| `legacy_streamvln` | `src/eval_legacy.py` | `api/baseline.py` | 旧入口（不推荐新实验） |
+| 实验 ID | 新入口（推荐） | 旧入口 | 说明 |
+|---------|----------------|--------|------|
+| `baseline` | `topics/baseline/run.py` | `src/eval_baseline.py` | 单帧 RGB + 动作历史 |
+| `spatial_cn` | `topics/spatial_cn/run.py` | `src/eval_spatial_cn.py` | 中文空间对齐 |
+| `eval_spatial` | `topics/eval_spatial/run.py` | — | 英文空间对齐（与 spatial_cn 同规则） |
+| `eval_spatial_alias` | `topics/eval_spatial_alias/run.py` | — | 英文空间对齐，动作输出改为 A–D |
+| `eval_spatial_subgoal` | `topics/eval_spatial_subgoal/run.py` | — | 指令转向=路口子目标（基于 eval_spatial） |
+| `eval_spatial_stop` | `topics/eval_spatial_stop/run.py` | — | 近景才 STOP（基于 eval_spatial） |
+| `history` | — | `src/eval_history.py` | 历史 RGB 帧 |
+| `costmap` | — | `src/eval_costmap.py` | 局部可通行图 |
+| `gpt` | — | `src/eval_gpt.py` | 换模型对照 |
+| `legacy_streamvln` | — | `src/eval_legacy.py` | 旧入口 |
 
 更完整的对照表、指标快照与命令示例见 **[docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)**。  
 论文推荐见 **[docs/VLN_Prompt_Engineering_Papers.md](docs/VLN_Prompt_Engineering_Papers.md)**。
 
 ## API 配置
 
-密钥通过环境变量读取，**不要写进代码**：
+在项目根目录维护 `.env`（已 gitignore，不会上传）。评测脚本启动时会自动加载，无需每次 `source`。
 
 - `API_URL`
 - `API_KEY`

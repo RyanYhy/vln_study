@@ -20,6 +20,9 @@ from typing import Any
 from rich import prompt
 from omegaconf import OmegaConf
 from api.baseline import ApiVLNPolicy
+from api.dotenv_util import load_project_env
+
+load_project_env()
 
 from habitat import logger, Env
 from habitat_extensions import measures

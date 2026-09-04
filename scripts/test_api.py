@@ -12,8 +12,11 @@ import habitat
 from habitat_baselines.config.default import get_config as get_habitat_config
 from habitat_extensions import measures  # 注册自定义指标（OracleSuccess等）
 from api.baseline import ApiVLNPolicy
+from api.dotenv_util import load_project_env
 
-# ===== 通过环境变量配置（也可直接改这里）=====
+load_project_env()
+
+# ===== 通过环境变量 / .env 配置（也可直接改这里）=====
 API_URL = os.environ.get(
     "API_URL",
     "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",

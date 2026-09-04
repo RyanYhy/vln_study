@@ -1,6 +1,44 @@
 # 实验对照与结果索引
 
-> 规整后统一使用 **实验 ID** 命名：策略 `api/<id>.py`、入口 `src/eval_<id>.py`、结果 `results/val_unseen/<id>/`。
+> **新结构（推荐）**：一个研究方向 = `topics/<id>/`（`policy.py` + `run.py` + `results/<run_id>/`）。  
+> **旧结构（兼容）**：策略 `api/<id>.py`、入口 `src/eval_<id>.py`、结果 `results/val_unseen/<id>/`。
+
+## 0. Topic 布局（新）
+
+| Topic | 入口 | 改 Prompt | 结果路径 |
+|-------|------|-----------|----------|
+| `baseline` | `topics/baseline/run.py` | `topics/baseline/policy.py` | `topics/baseline/results/<run_id>/` |
+| `spatial_cn` | `topics/spatial_cn/run.py` | `topics/spatial_cn/policy.py` | `topics/spatial_cn/results/<run_id>/` |
+| `eval_spatial` | `topics/eval_spatial/run.py` | `topics/eval_spatial/policy.py` | `topics/eval_spatial/results/<run_id>/` |
+| `eval_spatial_alias` | `topics/eval_spatial_alias/run.py` | `topics/eval_spatial_alias/policy.py` | `topics/eval_spatial_alias/results/<run_id>/` |
+| `eval_spatial_subgoal` | `topics/eval_spatial_subgoal/run.py` | `topics/eval_spatial_subgoal/policy.py` | `topics/eval_spatial_subgoal/results/<run_id>/` |
+| `eval_spatial_stop` | `topics/eval_spatial_stop/run.py` | `topics/eval_spatial_stop/policy.py` | `topics/eval_spatial_stop/results/<run_id>/` |
+| `eval_spatial_stages` | `topics/eval_spatial_stages/run.py` | `topics/eval_spatial_stages/policy.py` | `topics/eval_spatial_stages/results/<run_id>/` |
+
+每次运行自动生成 `run_id`（时间戳 + 可选 `--tag`），**不会覆盖**历史跑次。
+
+输出结构（`--output_tier standard`，默认）：
+
+```text
+topics/spatial_cn/results/2026-08-28_1646_v1/
+  meta.json           # 命令、模型、git commit
+  summary.json        # 批次 SR/SPL/NE
+  episodes.jsonl      # 每 episode 一行指标
+  episodes/<scene>_<ep>/
+    steps/step_012/
+      frame.jpg       # 可视化（每步）
+      turn/           # API 步：审计包（prompt + manifest + inputs + response）
+```
+
+```bash
+python topics/spatial_cn/run.py --episode_ids 1 --max_episodes 1 --tag v1
+python topics/eval_spatial/run.py --episode_ids 1 --max_episodes 1 --tag v1
+python topics/eval_spatial_stop/run.py --episode_range 1 5 --tag stop_v1
+python topics/eval_spatial_stages/run.py --episode_ids 1,2,3 --tag stages_v1
+python topics/eval_spatial_alias/run.py --episode_ids 1,2,3,4,5 --tag lexical_b   # 动作输出 A-D
+# 默认会写 navigation.mp4；关掉：加 --no-save_video
+python topics/baseline/run.py --episode_ids 1 --output_tier minimal   # 只写指标
+```
 
 ## 1. 命名对照（旧 → 新）
 
@@ -32,12 +70,13 @@
 
 ## 3. 怎么跑
 
-先配置密钥：
+先配置密钥（只需一次）：
 
 ```bash
 cp .env.example .env   # 编辑填入 API_KEY 等
-set -a && source .env && set +a
 ```
+
+之后直接跑（脚本会自动读 `.env`，不必每次 `source`）：
 
 ```bash
 # baseline
@@ -62,7 +101,8 @@ python src/eval_legacy.py
 常用参数：
 
 - `--output_path`：默认已是 `./results/val_unseen/<exp_id>`
-- `--episode_ids`：如 `1,3,7`
+- `--episode_ids`：如 `1,3,7` 或 `1-10`
+- `--episode_range 1 10`：闭区间，等价于 `--episode_ids 1-10`
 - `--max_episodes` / `--repeat`
 - `--api_max_actions`：单次 API 返回最多执行几个动作
 
@@ -78,3 +118,4 @@ python src/eval_legacy.py
 
 - 项目入口：[README.md](../README.md)
 - 论文与方向：[VLN_Prompt_Engineering_Papers.md](VLN_Prompt_Engineering_Papers.md)
+- 跑次分析笔记：[analyses/](analyses/)（读完 `results/` 之后的结论，不和原始数据混放）
