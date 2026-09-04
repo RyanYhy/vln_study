@@ -1,3 +1,6 @@
 *.mp4
 data/
 results/
+.env
+__pycache__/
+*.pyc

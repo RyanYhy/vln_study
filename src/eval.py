@@ -506,7 +506,7 @@ def main():
     parser.add_argument("--output_path", type=str, default='./results/val_unseen/streamvln', help="结果输出路径")
     parser.add_argument("--api_model", type=str, default="qwen3-vl-plus", help="模型名称") # qwen3-vl-plus
     parser.add_argument("--api_url", type=str, default="https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions", help="模型地址")
-    parser.add_argument("--api_key", type=str, default="REMOVED_API_KEY", help="api_key")
+    parser.add_argument("--api_key", type=str, default=os.environ.get("API_KEY", ""), help="api_key")
     parser.add_argument("--api_timeout", type=int, default=120)
     parser.add_argument("--api_retry", type=int, default=2)
     parser.add_argument("--api_max_actions", type=int, default=4)
