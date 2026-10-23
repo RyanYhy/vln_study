@@ -14,6 +14,8 @@
 | `eval_spatial_subgoal` | `topics/eval_spatial_subgoal/run.py` | `topics/eval_spatial_subgoal/policy.py` | `topics/eval_spatial_subgoal/results/<run_id>/` |
 | `eval_spatial_stop` | `topics/eval_spatial_stop/run.py` | `topics/eval_spatial_stop/policy.py` | `topics/eval_spatial_stop/results/<run_id>/` |
 | `eval_spatial_stages` | `topics/eval_spatial_stages/run.py` | `topics/eval_spatial_stages/policy.py` | `topics/eval_spatial_stages/results/<run_id>/` |
+| `eval_spatial_commit_stop` | `topics/eval_spatial_commit_stop/run.py` | `topics/eval_spatial_commit_stop/policy.py` | `topics/eval_spatial_commit_stop/results/<run_id>/` |
+| `v1_subinstruction` | `topics/v1_subinstruction/run.py` | `topics/v1_subinstruction/policy.py` | `topics/v1_subinstruction/results/<run_id>/` |
 
 每次运行自动生成 `run_id`（时间戳 + 可选 `--tag`），**不会覆盖**历史跑次。
 
@@ -35,6 +37,8 @@ python topics/spatial_cn/run.py --episode_ids 1 --max_episodes 1 --tag v1
 python topics/eval_spatial/run.py --episode_ids 1 --max_episodes 1 --tag v1
 python topics/eval_spatial_stop/run.py --episode_range 1 5 --tag stop_v1
 python topics/eval_spatial_stages/run.py --episode_ids 1,2,3 --tag stages_v1
+python topics/eval_spatial_commit_stop/run.py --episode_ids 10,11,12 --tag commit_stop_arch
+python topics/v1_subinstruction/run.py --episode_ids 1,2,3 --tag v1
 python topics/eval_spatial_alias/run.py --episode_ids 1,2,3,4,5 --tag lexical_b   # 动作输出 A-D
 # 默认会写 navigation.mp4；关掉：加 --no-save_video
 python topics/baseline/run.py --episode_ids 1 --output_tier minimal   # 只写指标

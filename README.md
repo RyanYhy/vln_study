@@ -61,6 +61,7 @@ vln/
 | `eval_spatial_alias` | `topics/eval_spatial_alias/run.py` | — | 英文空间对齐，动作输出改为 A–D |
 | `eval_spatial_subgoal` | `topics/eval_spatial_subgoal/run.py` | — | 指令转向=路口子目标（基于 eval_spatial） |
 | `eval_spatial_stop` | `topics/eval_spatial_stop/run.py` | — | 近景才 STOP（基于 eval_spatial） |
+| `eval_spatial_commit_stop` | `topics/eval_spatial_commit_stop/run.py` | — | 快到时估剩余动作，盲执行后 STOP |
 | `history` | — | `src/eval_history.py` | 历史 RGB 帧 |
 | `costmap` | — | `src/eval_costmap.py` | 局部可通行图 |
 | `gpt` | — | `src/eval_gpt.py` | 换模型对照 |

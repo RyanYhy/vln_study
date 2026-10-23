@@ -331,6 +331,15 @@ class VLNEvaluator:
         with open(path, "a", encoding="utf-8") as f:
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
+    def _should_skip_episode(self, scene_id, episode_id, run):
+        return False
+
+    def _turn_failed(self, turn):
+        return turn.parse_method == "api_error"
+
+    def _summarize_results(self, summary):
+        return summary
+
     def _episode_dir(self, scene_id, episode_id, run: int):
         base = os.path.join(
             self.output_path, "episodes", f"{scene_id}_{episode_id}",
@@ -349,7 +358,15 @@ class VLNEvaluator:
             scene_episode_dict.setdefault(ep.scene_id, []).append(ep)
 
         sucs, spls, oss, ones = [], [], [], []
-        total_runs = sum(len(v) for v in scene_episode_dict.values()) * self.repeat
+        selected_ids = {str(ep_id) for ep_id in self.episode_ids}
+        total_runs = sum(
+            1
+            for scene, episodes in scene_episode_dict.items()
+            for ep in episodes[idx::self.env_num]
+            if not selected_ids or str(ep.episode_id) in selected_ids
+            for run in range(1, self.repeat + 1)
+            if not self._should_skip_episode(scene.split("/")[-2], ep.episode_id, run)
+        )
         global_bar = tqdm.tqdm(total=total_runs, desc="总进度")
 
         for scene in sorted(scene_episode_dict.keys()):
@@ -372,6 +389,8 @@ class VLNEvaluator:
                 episode_id = ep.episode_id
 
                 for run in range(1, self.repeat + 1):
+                    if self._should_skip_episode(scene_id, episode_id, run):
+                        continue
                     print("\n" + "=" * 80, flush=True)
                     print(
                         f"Episode {episode_id} | scene={scene_id} | "
@@ -451,6 +470,8 @@ class VLNEvaluator:
                                 action_seq = [0]
 
                             if turn is not None:
+                                if self._turn_failed(turn):
+                                    api_failures += 1
                                 current_reason = turn.reason or ""
                                 if self.save_steps and step_dir:
                                     save_turn_audit(
@@ -558,6 +579,7 @@ class VLNEvaluator:
             "avg_oracle_success": sum(oss) / total if total > 0 else 0,
             "avg_distance_to_goal": sum(ones) / total if total > 0 else 0,
         }
+        summary_all = self._summarize_results(summary_all)
         with open(os.path.join(self.output_path, "summary.json"), "w", encoding="utf-8") as f:
             json.dump(summary_all, f, ensure_ascii=False, indent=2)
 

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manual Prompt · 导航实验</title>
+<style>
+:root{color-scheme:light;--ink:#253041;--muted:#657386;--line:#dce2e9;--accent:#225cb8}
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:var(--ink);font:15px/1.6 system-ui,sans-serif}
+header{padding:18px 26px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}
+h1{margin:0;font-size:21px}h2{font-size:16px;margin:0 0 10px}.muted,small{color:var(--muted)}
+main{max-width:1500px;margin:20px auto;padding:0 20px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(360px,1fr);gap:18px;align-items:start}
+.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.image{width:100%;display:block;border-radius:6px;background:#eef1f5;min-height:180px;object-fit:contain}.hidden{display:none!important}
+.badge{padding:4px 11px;background:#eaf1ff;border-radius:20px;color:var(--accent);font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}button{font:inherit;padding:8px 13px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}.danger{color:#a53d3d}
+textarea{width:100%;resize:vertical;min-height:170px;padding:12px;border:1px solid #bbc7d7;border-radius:7px;font:14px/1.7 ui-monospace,monospace;color:var(--ink);background:#fff}
+textarea:focus{outline:2px solid #abcaff}textarea:disabled{background:#f5f7fa}#note{min-height:65px}
+pre,.text{white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto;margin:0;font:14px/1.7 ui-monospace,monospace}
+label{display:block;margin:12px 0 6px;font-weight:600}summary{cursor:pointer;color:var(--accent)}details{margin-top:12px}#message{color:#b34532;min-height:24px}#status{margin-top:5px}
+.metric{display:inline-block;margin-right:18px}.path{font-size:12px;overflow-wrap:anywhere}.actions{font-weight:600;color:var(--accent);margin-bottom:8px}
+@media(max-width:900px){main{grid-template-columns:1fr}header{padding:14px 20px}}
+</style>
+<header><div><h1>Manual Prompt · 人工指令干预</h1><div id="status" class="muted">连接实验中…</div></div><div class="row"><span id="phase" class="badge">准备中</span><button id="stop" class="danger" disabled>强制 STOP · 结束当前 episode</button><button id="abort" class="danger">暂停并退出</button></div></header>
+<main>
+<section>
+  <div class="panel"><div class="row spread"><h2 id="imageTitle">当前第一人称图像 · 下一轮模型输入</h2><small id="position"></small></div><img id="image" class="image hidden" alt="当前模型视角"><p id="imagePlaceholder" class="muted">等待加载 episode。程序会在模型调用前暂停。</p><p id="history" class="muted"></p></div>
+  <div class="panel"><h2>上次模型回复</h2><div id="actions" class="actions">尚未调用模型</div><div id="reason" class="text muted"></div><details><summary>查看原始模型回复</summary><pre id="raw"></pre></details></div>
+  <div id="resultPanel" class="panel hidden"><h2>Episode 结果</h2><div id="metrics"></div><p id="termination" class="muted"></p><img id="diagnostic" class="image hidden" alt="结束后的目标距离及地图"><div class="row"><button id="next" class="primary hidden">确认结果，继续下一条</button></div></div>
+  <div id="summaryPanel" class="panel hidden"><h2>本批累计结果</h2><pre id="summary"></pre><p class="muted">页面保留供查看。可在终端按 Ctrl+C 退出；未完成或调用出错的条目可用相同命令补跑。</p></div>
+</section>
+<section>
+  <div class="panel"><h2>原始 instruction</h2><div id="original" class="text"></div></div>
+  <div class="panel"><h2>上次实际传入的 instruction</h2><div id="previous" class="text muted">首轮尚无历史输入</div></div>
+  <div class="panel"><div class="row spread"><h2>本轮 instruction</h2><small id="saved">等待编辑</small></div>
+    <textarea id="instruction" spellcheck="false" readonly aria-label="本轮 instruction"></textarea>
+    <div class="row"><button id="restore" disabled>恢复原始指令</button><button id="reuse" disabled>使用上次输入</button></div>
+    <label for="note">操作备注 <small>仅记录，不传给模型</small></label><textarea id="note" readonly placeholder="例如：切换到第二段；强调对面那扇窗"></textarea>
+    <p class="muted">只修改 Instruction 内容。空间规则和动作执行保持基线一致；整批动作完成后再等待下一轮确认。</p>
+    <button id="submit" class="primary" disabled>提交并继续</button><p id="message" role="alert"></p>
+    <details><summary>查看将发送的完整 prompt</summary><pre id="preview"></pre></details>
+  </div>
+  <div class="panel"><h2>结果目录</h2><div id="path" class="path muted"></div></div>
+</section>
+</main>
+<script>
+'use strict';
+const token='__SESSION_TOKEN__', $=id=>document.getElementById(id);
+const phases={starting:'准备中',preparing:'加载下一条',waiting:'等待人工确认',calling:'模型请求中',executing:'执行模型动作',stopping:'准备执行人工 STOP',finishing:'保存结果中',episode_finished:'Episode 已结束',finished:'本批已结束',aborting:'正在退出',interrupted:'实验已中断'};
+let state=null, activeRequest=null, revision=0, saveTimer=null, submitting=false, pendingDraft=null;
+const headers={'Content-Type':'application/json','X-Manual-Token':token};
+async function api(path,body){const response=await fetch(path,{method:body===undefined?'GET':'POST',headers,body:body===undefined?undefined:JSON.stringify(body)});const value=await response.json();if(!response.ok)throw new Error(value.error||'请求失败');return value;}
+function cacheKey(){return 'manual-prompt:'+token+':'+activeRequest;}
+function cachedDraft(){try{return JSON.parse(localStorage.getItem(cacheKey()));}catch(e){return null;}}
+function cacheDraft(draft){try{localStorage.setItem(cacheKey(),JSON.stringify(draft));}catch(e){}}
+function clearCachedDraft(){try{localStorage.removeItem(cacheKey());}catch(e){}}
+function setText(id,text){const element=$(id),value=text??'';if(element.textContent!==value)element.textContent=value;}
+function setImage(id,url){const element=$(id);element.classList.toggle('hidden',!url);if(url&&element.getAttribute('src')!==url)element.src=url;}
+function updatePreview(){if(state&&state.preview_before!==undefined)setText('preview',state.preview_before+$('instruction').value+state.preview_after);}
+function captureDraft(){const draft={request_id:activeRequest,instruction:$('instruction').value,note:$('note').value,revision:++revision};cacheDraft(draft);pendingDraft=draft;setText('saved','草稿保存中…');return draft;}
+async function saveDraft(){const draft=pendingDraft;if(!draft||!state||state.phase!=='waiting')return;try{await api('/draft',draft);if(pendingDraft===draft){pendingDraft=null;setText('saved','草稿已保存');}}catch(e){setText('saved','草稿保留在浏览器');}}
+function edited(){captureDraft();updatePreview();clearTimeout(saveTimer);saveTimer=setTimeout(saveDraft,350);}
+function render(s){
+  state=s;setText('phase',phases[s.phase]||s.phase);setText('path',s.output_path);
+  setText('status',`分支 ${s.branch||'manual'} · Episode ${s.episode_id??'—'} · 重复 ${s.repeat??1}`);
+  setText('position',`仿真步 ${s.step??0} / 100 · 调用轮次 ${s.round??0}`);
+  const ended=['episode_finished','finished'].includes(s.phase);
+  setText('imageTitle',ended?'结束后的第一人称图像':s.phase==='executing'?'本轮模型输入 · 动作执行后更新':'当前第一人称图像 · 下一轮模型输入');
+  setImage('image',s.image);$('imagePlaceholder').classList.toggle('hidden',!!s.image);
+  setText('original',s.original_instruction);setText('previous',s.previous_instruction??'首轮尚无历史输入');
+  setText('history','最近动作：'+((s.action_history||[]).join(' → ')||'无'));
+  const reply=s.previous_reply;setText('actions',reply?(reply.parse_method==='manual_stop'?'人工强制 STOP':reply.actions.join(' → ')):'尚未调用模型');setText('reason',reply?.reason||'');setText('raw',reply?JSON.stringify(reply.raw_response,null,2):'');
+  if(s.phase==='waiting'&&activeRequest!==s.request_id){
+    activeRequest=s.request_id;revision=s.draft_revision||0;submitting=false;pendingDraft=null;
+    const draft=cachedDraft();
+    $('instruction').value=draft?.instruction??s.draft_instruction??s.original_instruction??'';
+    $('note').value=draft?.note??s.draft_note??'';
+    setText('message','');setText('saved','草稿已保存');
+    if(draft){revision=Math.max(revision,draft.revision||0);captureDraft();saveDraft();}
+  }
+  if(s.phase==='calling'&&activeRequest!==s.request_id){activeRequest=s.request_id;$('instruction').value=s.draft_instruction||'';$('note').value=s.draft_note||'';}
+  if(s.phase==='waiting')updatePreview();else setText('preview',s.preview||'');
+  const editable=s.phase==='waiting'&&!submitting;
+  for(const id of ['instruction','note'])$(id).readOnly=!editable;
+  for(const id of ['restore','submit'])$(id).disabled=!editable;
+  $('reuse').disabled=!editable||s.previous_instruction===null;
+  $('stop').disabled=!['waiting','calling','executing'].includes(s.phase);
+  $('resultPanel').classList.toggle('hidden',!ended||!s.result);
+  if(ended&&s.result){const r=s.result;setText('metrics',`Success ${r.success} · SPL ${Number(r.spl).toFixed(3)} · Oracle Success ${r.oracle_success} · 最终距离 ${Number(r.distance_to_goal).toFixed(2)} m · ${r.total_steps} 步`);setText('termination','结束来源：'+r.termination_source);setImage('diagnostic',s.diagnostic_image);}
+  $('next').classList.toggle('hidden',!s.can_next);$('summaryPanel').classList.toggle('hidden',!s.summary);if(s.summary)setText('summary',JSON.stringify(s.summary,null,2));
+  if(s.error)setText('message',s.error);
+}
+async function poll(){try{render(await api('/state'));}catch(e){setText('phase','连接已断开');}setTimeout(poll,500);}
+$('instruction').addEventListener('input',edited);$('note').addEventListener('input',edited);
+$('restore').onclick=()=>{$('instruction').value=state.original_instruction;edited();};
+$('reuse').onclick=()=>{$('instruction').value=state.previous_instruction;edited();};
+$('submit').onclick=async()=>{if(submitting)return;submitting=true;clearTimeout(saveTimer);const draft=captureDraft();render(state);try{await api('/submit',draft);clearCachedDraft();pendingDraft=null;setText('message','已提交，等待模型回复。');}catch(e){submitting=false;setText('message',e.message);render(state);}};
+$('next').onclick=async()=>{try{await api('/next',{request_id:state.request_id});}catch(e){setText('message',e.message);}};
+$('abort').onclick=async()=>{if(!confirm('暂停并退出？当前未完成的 episode 下次将从起点重跑。'))return;try{await api('/abort',{});setText('phase','正在退出');}catch(e){setText('message',e.message);}};
+$('stop').onclick=async()=>{if(!confirm('执行 STOP 并结束当前 episode？结果会记录为人工停止。'))return;try{await api('/stop',{request_id:state.request_id,note:$('note').value});$('stop').disabled=true;setText('message','已请求人工 STOP；若模型正在请求中，将在返回后执行停止。');}catch(e){setText('message',e.message);}};
+window.addEventListener('pagehide',()=>{if(pendingDraft)fetch('/draft',{method:'POST',headers,body:JSON.stringify(pendingDraft),keepalive:true});});
+poll();
+</script>
+</html>
