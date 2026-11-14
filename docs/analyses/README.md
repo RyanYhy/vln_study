@@ -9,6 +9,19 @@
 
 | 日期 | 文件 | Topic | 跑次 | 一句话 |
 |------|------|-------|------|--------|
+| 2026-11-13 | [2026-11-13_v2-2_fifty_what_to_change.md](2026-11-13_v2-2_fifty_what_to_change.md) | v2-2_four_view | `2026-11-09_1335_fifty` | 先补近处能不能走；v2-3 先不改成拓扑或深度 |
+| 2026-11-13 | [2026-11-13_v2_delegation_vs_v2-1_v2-2.md](2026-11-13_v2_delegation_vs_v2-1_v2-2.md) | v2_delegation / v2-1 / v2-2 | 合同对照 | `image_side` 换成 `next_motion`；v2-2 再加四向图、90/180/-90 和 STOP 复核 |
+| 2026-11-13 | [2026-11-13_v2-2_four_view_fifty.md](2026-11-13_v2-2_four_view_fifty.md) | v2-2_four_view | `2026-11-09_1335_fifty` | 同一 50 条 SR 0.10、Oracle 0.12、NE 8.11；转向占一半动作 |
+| 2026-11-08 | [2026-11-08_v2-3_place_sentence_ep7.md](2026-11-08_v2-3_place_sentence_ep7.md) | v2-3_place_sentence | `2026-11-08_1744_ep7` | 停在阶段 1，顶住后仍向前，70 步，NE 8.02 m |
+| 2026-11-08 | [2026-11-08_v2-2_four_view_ep7.md](2026-11-08_v2-2_four_view_ep7.md) | v2-2_four_view | `2026-11-07_1303_ep115_127` | 追加 ep7：Planner 在吧台近端 STOP，NE 3.80 m，没进 3 m |
+| 2026-11-07 | [2026-11-07_v2-2_four_view_ep115_127.md](2026-11-07_v2-2_four_view_ep115_127.md) | v2-2_four_view | `2026-11-07_1303_ep115_127` | 新合同：127 SR 1、NE 2.64 m；115 到过 2.73 m，系统 STOP 时 3.31 m |
+| 2026-11-06 | [2026-11-06_v2-2_four_view_ep115.md](2026-11-06_v2-2_four_view_ep115.md) | v2-2_four_view | `2026-11-06_1833_ep127` | 115 与 127 同目录：开局 turn_around 出衣柜，最近 4.88 m，停在 5.32 m，SR 0 |
+| 2026-11-06 | [2026-11-06_v2-2_four_view_ep127.md](2026-11-06_v2-2_four_view_ep127.md) | v2-2_four_view | `2026-11-06_1833_ep127` | 开局 turn_around 对着后视图的门；最近 2.36 m，停在 3.49 m，SR 0、OSR 1 |
+| 2026-11-06 | [2026-11-06_v2-1_next_motion_ep121.md](2026-11-06_v2-1_next_motion_ep121.md) | v2-1_next_motion | `2026-11-06_1628_ep121` | 只跑 121：next_motion 为 forward 后走进拱门，NE 0.61 m |
+| 2026-11-06 | [2026-11-06_v2_delegation_fifty.md](2026-11-06_v2_delegation_fifty.md) | v2_delegation | `2026-11-05_2154_fifty` | 同一 50 条 SR 14%、OSR 14%、NE 7.58；baseline 为 12%、18%、8.80 |
+| 2026-11-05 | [2026-11-05_v2_delegation_ep1_side.md](2026-11-05_v2_delegation_ep1_side.md) | v2_delegation | `2026-11-05_2131_ep1_side` | 左侧开口由程序转 30°；本条 Planner STOP，NE 2.05 m |
+| 2026-11-05 | [2026-11-05_v2_delegation_ep1_heading.md](2026-11-05_v2_delegation_ep1_heading.md) | v2_delegation | `2026-11-05_2102_ep1_heading` | 转向只报 15° 次数；第一次不再把对齐左转当成指令转向；本条系统 STOP，NE 6.14 m |
+| 2026-11-05 | [2026-11-05_v2_delegation_ep1.md](2026-11-05_v2_delegation_ep1.md) | v2_delegation | `2026-11-05_1800_ep1` | episode 1 单条试跑：Planner 在第 46 步 STOP，NE 1.34 m，SR 1；不是 50 条对照 |
 | 2026-08-31 | [2026-08-31_eval_spatial_ep1-5.md](2026-08-31_eval_spatial_ep1-5.md) | eval_spatial | `1914` + `2134` + `2238_ep16-20` | 居中≠到点；大厅 F50；拱门/近窗早停；台球室 0m 停 |
 | 2026-08-31 | [2026-08-31_eval_spatial_alias_semantic_confusion.md](2026-08-31_eval_spatial_alias_semantic_confusion.md) | eval_spatial_alias | `2026-08-31_2016_semantic_confusion_comparison2_ep1-5` | A/B/C/D 仍解不开指令 turn left 串义；5 条全失败，无人出 D |
 | 2026-08-31 | [2026-08-31_eval_spatial_subgoal_v1.md](2026-08-31_eval_spatial_subgoal_v1.md) | eval_spatial_subgoal | `2103` ep1–5 + `2121` ep8–15 | 卧室侧间拧死；大厅/吧台反而比 spatial 强 |

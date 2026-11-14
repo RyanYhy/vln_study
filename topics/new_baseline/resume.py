@@ -27,7 +27,7 @@ def run_settings(args, topic_dir):
     if args.episode_range:
         a, b = args.episode_range
         ids.update(range(min(a, b), max(a, b) + 1))
-    return {
+    settings = {
         "topic": "new_baseline",
         "split": args.eval_split,
         "episode_ids": sorted(ids),
@@ -39,9 +39,21 @@ def run_settings(args, topic_dir):
         "policy_sha256": hashlib.sha256((Path(topic_dir) / "policy.py").read_bytes()).hexdigest(),
         "config_sha256": hashlib.sha256(Path(args.habitat_config_path).read_bytes()).hexdigest(),
     }
+    if getattr(args, "record_format", "legacy") == "v2":
+        root = Path(topic_dir).parents[1]
+        sources = [root / p for p in (
+            "topics/new_baseline/evaluator.py", "topics/new_baseline/recorded_loop.py",
+            "topics/new_baseline/recorded_policy.py", "topics/new_baseline/run.py",
+            "topics/new_baseline/resume.py", "src/evaluator.py", "src/model_turn.py", "src/policy_base.py",
+            "tools/experiment_io/recording.py", "tools/experiment_io/transport.py")]
+        settings["record_format"] = "v2"
+        settings["recording_sha256"] = hashlib.sha256(b"".join(p.read_bytes() for p in sources)).hexdigest()
+    return settings
 
 
 def settings_match(meta, settings):
+    if meta.get("record_format", "legacy") != settings.get("record_format", "legacy"):
+        return False
     # Earlier runs did not save these hashes; keep them resumable.
     return all(meta.get(k) == v for k, v in settings.items()
                if k not in {"policy_sha256", "config_sha256"} or k in meta)

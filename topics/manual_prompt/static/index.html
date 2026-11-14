@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="manual-token" content="__SESSION_TOKEN__"><title>Manual Prompt · 实验工作台</title>
+<link rel="stylesheet" href="/static/theme.css"><link rel="stylesheet" href="/static/editor.css">
+</head><body>
+<header class="masthead"><a class="brand" href="/">VLN <span>RESEARCH</span></a><span>MANUAL PROMPT / CONTEXT EDITOR</span><span class="local-dot">LOCAL SESSION</span></header>
+<main>
+<section class="intro"><div class="eyebrow">INTERACTIVE EXPERIMENT</div><h1>构造本轮输入。</h1><p class="subtitle">查看当前视角，编辑 prompt、历史与图片，提交一次，执行完本次动作后再次暂停。</p><p id="status" class="muted">连接实验中…</p><p id="replay-status" class="muted" hidden></p></section>
+<div class="session-controls"><span id="phase" class="badge">准备中</span><span id="position" class="mono"></span><div class="control-actions"><button id="stop" class="danger" disabled>强制 STOP</button><button id="abort">暂停并退出</button></div></div>
+<div class="editor-layout">
+<aside class="observation-column">
+<section class="editor-panel"><div class="section-label">OBSERVATION / 当前视角</div><div class="observation"><img id="image" alt="当前第一人称视角" hidden></div><p id="actual-history" class="muted"></p></section>
+<details class="editor-panel"><summary>数据集原始 instruction</summary><p id="original" class="readable"></p></details>
+<section class="editor-panel"><div class="section-label">LAST MODEL RESPONSE</div><p id="actions" class="action">尚未调用模型</p><p id="reason" class="readable muted"></p></section>
+<section id="result-panel" class="editor-panel" hidden><div class="section-label">EPISODE RESULT</div><p id="metrics" class="readable"></p><img id="diagnostic" class="diagnostic" alt="结束后的地图与距离" hidden><button id="next" hidden>确认结果，继续下一条</button></section>
+<section id="summary-panel" class="editor-panel" hidden><div class="section-label">RUN SUMMARY</div><pre id="summary"></pre></section>
+</aside>
+<section class="composition-column">
+<div class="section-title"><h2>模型输入</h2><span id="saved" class="muted">等待 episode</span></div><div id="plugins"></div>
+<details class="editor-panel preview-panel"><summary>实际发送内容与图文顺序</summary><p id="injection-status" class="muted"></p><button id="refresh-preview" disabled>更新预览</button><p class="muted">文字和图片按下列顺序组成 API messages。图片上方的说明也会发送。</p><div id="preview"></div></details>
+<div class="submit-bar"><button id="submit" class="primary" disabled>提交并执行</button><span id="message" role="status" aria-live="polite"></span></div>
+</section></div>
+<footer><span>每次模型调用前暂停 · 一个调用可以执行多个动作</span><span id="path"></span></footer>
+</main><script type="module" src="/static/app.mjs"></script></body></html>

@@ -7,5 +7,6 @@ assets/view_episode_frames/
 .env
 __pycache__/
 *.pyc
+reports/
 .idea/
 .vscode/

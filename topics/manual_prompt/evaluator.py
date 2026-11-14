@@ -22,6 +22,7 @@ class ManualEvaluator(ResumableEvaluator, ManualLoopEvaluator):
     def config_env(self):
         env = super().config_env()
         original_step = env.step
+        self._manual_raw_step = original_step
 
         def recorded_step(action):
             self.controller.check_cancelled()
@@ -52,10 +53,13 @@ class ManualEvaluator(ResumableEvaluator, ManualLoopEvaluator):
         super()._write_meta()
         path = Path(self.output_path) / "meta.json"
         meta = json.loads(path.read_text())
-        meta.update(intervention_mode="instruction_only", pause_at="before_model_call",
+        meta.update(intervention_mode="full_context" if getattr(self.args, "record_format", "legacy") == "v2" else "instruction_only", pause_at="before_model_call",
                     oracle_information="after_episode_only", manual_stop_override=True,
                     navigation_step_limit=self.max_navigation_steps,
                     human_wait_counts_as_steps=False)
+        if getattr(self.args, "record_format", "legacy") == "v2":
+            meta.update(input_editor_version=3, step_comparison=False, system_prompt=False,
+                        input_fields=["instruction", "prompt", "images"])
         atomic_json(path, meta)
 
     def _episode_dir(self, scene_id, episode_id, run):
@@ -72,7 +76,13 @@ class ManualEvaluator(ResumableEvaluator, ManualLoopEvaluator):
 
     def _append_episode_jsonl(self, record):
         record = dict(record)
-        if self.controller.stop_requested:
+        is_v2 = getattr(self.args, "record_format", "legacy") == "v2"
+        if is_v2:
+            # The recorded loop knows which STOP actually executed. A late human
+            # request must not relabel an already executed model STOP.
+            if record["termination_source"] == "manual_stop":
+                record["manual_stop"] = self.controller.state["manual_stop"]
+        elif self.controller.stop_requested:
             record["termination_source"] = "manual_stop"
             record["manual_stop"] = self.controller.state["manual_stop"]
         elif record["api_failures"]:
@@ -83,11 +93,13 @@ class ManualEvaluator(ResumableEvaluator, ManualLoopEvaluator):
             record["termination_source"] = "model_stop"
         else:
             record["termination_source"] = "environment_limit"
-        edits = self.current_folder / "manual_edits.jsonl"
+        edits = self.current_folder / ("interventions/edits.jsonl" if is_v2 else "manual_edits.jsonl")
         rows = [json.loads(line) for line in edits.read_text().splitlines()] if edits.exists() else []
         record.update(manual_rounds=len(rows), manual_instruction_changes=sum(r["changed_from_previous"] for r in rows),
                       human_wait_seconds=sum(r["human_wait_seconds"] for r in rows), branch=self.args.tag)
-        summary_path = self.current_folder / "episode_summary.json"
+        if is_v2:
+            record["manual_context_edited_rounds"] = sum(bool(r.get("edited_plugins")) for r in rows)
+        summary_path = self.current_folder / ("episode.json" if is_v2 else "episode_summary.json")
         detailed = json.loads(summary_path.read_text()) if summary_path.exists() else {}
         atomic_json(summary_path, {**detailed, **record})
         super()._append_episode_jsonl(record)
@@ -95,24 +107,36 @@ class ManualEvaluator(ResumableEvaluator, ManualLoopEvaluator):
         self.remaining_attempts.discard((record["scene_id"], int(record["episode_id"]), record["repeat"]))
         jpeg, diagnostic = None, None
         try:
-            rgb = self._resume_env._sim.get_sensor_observations()["rgb"]
+            rgb = self.terminal_observation["rgb"] if is_v2 else self._resume_env._sim.get_sensor_observations()["rgb"]
             jpeg = base64.b64decode(BaseVLNPolicy.rgb2base64(self.api_policy, rgb))
-            (self.current_folder / "final_rgb.jpg").write_bytes(jpeg)
+            visual_folder = self.controller.web_folder if is_v2 else self.current_folder
+            (visual_folder / "final_rgb.jpg").write_bytes(jpeg)
             frame = self._build_frame(rgb, self._resume_env.get_metrics(), "STOP",
                                       record["termination_source"], record["episode_id"], record["instruction"])
             output = io.BytesIO()
             Image.fromarray(frame).save(output, format="JPEG", quality=85)
             diagnostic = output.getvalue()
-            (self.current_folder / "final_frame.jpg").write_bytes(diagnostic)
+            (visual_folder / "final_frame.jpg").write_bytes(diagnostic)
         except Exception as e:
             record["final_visualization_error"] = str(e)
-            atomic_json(self.current_folder / "final_visualization_error.json", {"error": str(e)})
+            visual_folder = self.controller.web_folder if is_v2 else self.current_folder
+            atomic_json(visual_folder / "final_visualization_error.json", {"error": str(e)})
             print(f"[manual] 最终画面保存失败: {e}", flush=True)
         self.controller.finish_episode(record, jpeg, diagnostic, bool(self.remaining_attempts))
 
     def eval_action(self, idx=0):
         try:
             summary = super().eval_action(idx)
+            if getattr(self.args, "record_format", "legacy") == "v2" and not getattr(self.args, "no_report", False):
+                try:
+                    from tools.experiment_viewer.build import build_report, update_catalog, ROOT
+                    report = build_report(self.output_path)
+                    update_catalog(ROOT / "reports")
+                    self.report_path = report / "index.html"
+                    print(f"[manual] HTML 报告: {self.report_path}", flush=True)
+                except Exception as error:
+                    self.report_error = str(error)
+                    print(f"[manual] 报告生成失败，原始证据保留：{error}", flush=True)
             self.controller.finished(summary)
             return summary
         except BaseException as e:

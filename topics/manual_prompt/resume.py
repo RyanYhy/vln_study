@@ -27,7 +27,7 @@ def run_settings(args, topic_dir):
     if args.episode_range:
         a, b = args.episode_range
         ids.update(range(min(a, b), max(a, b) + 1))
-    return {
+    settings = {
         "topic": "manual_prompt",
         "split": args.eval_split,
         "episode_ids": sorted(ids),
@@ -43,6 +43,23 @@ def run_settings(args, topic_dir):
         )).hexdigest(),
         "config_sha256": hashlib.sha256(Path(args.habitat_config_path).read_bytes()).hexdigest(),
     }
+    if getattr(args, "record_format", "legacy") == "v2":
+        root = Path(topic_dir).parents[1]
+        files = list(Path(topic_dir).glob("*.py")) + list((Path(topic_dir) / "static").rglob("*"))
+        files += [root / name for name in ("tools/experiment_io/recording.py", "tools/experiment_io/transport.py",
+                                           "src/evaluator.py", "src/policy_base.py", "src/model_turn.py")]
+        settings.update(record_format="v2", format_version=2,
+            input_editor_plugins=getattr(args, "editor_plugins", "instruction,prompt,images"),
+            recording_sha256=hashlib.sha256(b"".join(str(p.relative_to(root)).encode() + p.read_bytes()
+                for p in sorted(files) if p.is_file())).hexdigest())
+    if getattr(args,"replay_from",None):
+        if len(ids)!=1 or args.repeat!=1 or getattr(args,"record_format","legacy")!="v2":
+            raise ValueError("指定 step 复跑仅支持 v2、单个 episode、repeat 1")
+        from topics.manual_prompt.replay import ReplaySource
+        source=ReplaySource(args.replay_from,next(iter(ids)),args.replay_step,getattr(args,"replay_repeat",1))
+        source.validate(args)
+        settings["replay"] = source.metadata
+    return settings
 
 
 def settings_match(meta, settings):

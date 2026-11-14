@@ -1,0 +1,3 @@
+{
+  "new_baseline/2026-10-13_1720_first_instruction_50": "沿用 eval_spatial 英文空间对齐 prompt；选样改为 val_unseen 前 50 组任务各取第一条 instruction，共 50 条。单次最多 2 个动作，输入最近 10 步 action 历史。"
+}

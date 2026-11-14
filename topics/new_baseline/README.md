@@ -16,8 +16,12 @@ cd .
 python topics/new_baseline/run.py --tag first_instruction_50
 ```
 
-结果保存至 `topics/new_baseline/results/<run_id>/`，默认保存逐步图像、模型调用记录和导航视频。
+结果保存至 `topics/new_baseline/results/<run_id>/`。默认采用 v2：每步独立 RGB 与执行记录，每次调用完整请求、输入图片、回复与解析结果；默认不生成视频或拼接 frame。结束后自动生成 HTML 报告到 `reports/`。
 其他设置沿用 `eval_spatial`：单次 API 最多执行 2 个动作，动作历史长度为 10，执行 50 步后系统强制 STOP。
+
+localhost 查看器：`python3 -m tools.experiment_viewer serve`，打开 `http://localhost:8765`。已有跑次只读生成报告：`python3 -m tools.experiment_viewer build --topic new_baseline`。完整格式、插件接口和检查方法见 [`tools/experiment_viewer/README.md`](../../tools/experiment_viewer/README.md)。
+
+`--save_video` 显式导出视频，`--no-report` 跳过报告。续跑旧格式时加 `--record_format legacy`；v2 不匹配旧跑次，因此不会混写历史目录。仅指标输出 `--output_tier minimal` 只适用于 legacy。
 
 ## 中断续跑与补跑
 
@@ -32,7 +36,7 @@ python topics/new_baseline/run.py --tag first_instruction_50
 - 已完整结束且无 API 错误的 episode 跳过，即使导航指标 `success=0`。
 - 未运行、执行中断、API 重试耗尽或回复没有有效动作的 episode 补跑。
 - 中断的 episode 从起点重新开始；不恢复到中断前的某一步。
-- 重跑前旧图像、视频与指标移至该跑次的 `attempts/`，保留供对照。
+- 重跑前旧图片、调用与指标等移至该跑次的 `attempts/`，保留供对照。
 - 每条结束后立即更新检查点与累计 `summary.json`；重跑结果替换该 episode 的当前结果，不重复计入指标。
 - 全部完成后重复命令只提示已完成，不再调用模型。
 

@@ -16,6 +16,10 @@
 | `eval_spatial_stages` | `topics/eval_spatial_stages/run.py` | `topics/eval_spatial_stages/policy.py` | `topics/eval_spatial_stages/results/<run_id>/` |
 | `eval_spatial_commit_stop` | `topics/eval_spatial_commit_stop/run.py` | `topics/eval_spatial_commit_stop/policy.py` | `topics/eval_spatial_commit_stop/results/<run_id>/` |
 | `v1_subinstruction` | `topics/v1_subinstruction/run.py` | `topics/v1_subinstruction/policy.py` | `topics/v1_subinstruction/results/<run_id>/` |
+| `v2_delegation` | `topics/v2_delegation/run.py` | 走路正文仍是 `topics/new_baseline/policy.py`；Planner 在 `planner_text.py` | `topics/v2_delegation/results/<run_id>/` |
+| `v2-1_next_motion` | `topics/v2-1_next_motion/run.py` | 同上，执行字段改为 `next_motion` | `topics/v2-1_next_motion/results/<run_id>/` |
+| `v2-2_four_view` | `topics/v2-2_four_view/run.py` | 同上。`look_around` 取四向图后才能选 90°、180°、-90°；前视 STOP 先用四向图确认 | `topics/v2-2_four_view/results/<run_id>/` |
+| `v2-3_place_sentence` | `topics/v2-3_place_sentence/run.py` | 低层只看地点句；原始指令按阶段推进；平常最多 4 张当前阶段前视；最后阶段的 STOP 复核才附上已结束阶段。评测循环 70 步 | `topics/v2-3_place_sentence/results/<run_id>/` |
 
 每次运行自动生成 `run_id`（时间戳 + 可选 `--tag`），**不会覆盖**历史跑次。
 

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VLN · 实验回放</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="masthead"><a class="brand" href="../../../../index.html">VLN<span>RESEARCH</span></a><span>EXPERIMENT / EPISODE EXPLORER</span><a href="episodes.csv" download>导出 episode CSV ↗</a></header>
+<main>
+<section class="intro"><p class="eyebrow">RECORDED EXPERIMENT</p><h1 id="title">正在读取实验…</h1><p id="run-meta" class="muted"></p><p id="run-description" class="run-description" hidden></p><p id="snapshot" class="caption"></p></section>
+<section id="metrics" class="metrics" aria-label="跑次标准指标"></section>
+<p class="caption">指标对应整个跑次的有效 episode；下方筛选只影响回放列表。样本范围见完成数量，不代表完整 split。</p>
+<div id="run-warnings" class="notice" hidden></div>
+<section class="explorer">
+<div class="section-title"><div><p class="eyebrow">INSIDE AN EPISODE</p><h2>逐步查看导航过程</h2></div><a href="steps.csv" download>导出逐步 CSV ↗</a></div>
+<div class="filters"><label>Episode<select id="episode"></select></label><label>结果<select id="outcome"><option value="all">全部</option><option value="success">成功</option><option value="failure">失败</option><option value="incomplete">未完成 / 调用错误</option></select></label><label class="grow">搜索<input id="search" placeholder="Episode ID、scene 或 instruction"></label></div>
+<div id="empty" class="empty" hidden>没有符合筛选条件的 episode。</div>
+<div id="episode-view" hidden>
+<div class="episode-heading"><h3 id="episode-title"></h3><span id="episode-result" class="badge"></span></div>
+<blockquote id="instruction"></blockquote><div id="episode-metrics" class="inline-metrics"></div><div id="episode-warnings" class="notice" hidden></div>
+<div class="player-controls"><button id="previous" aria-label="上一步">←</button><button id="play">▶ 播放</button><button id="next" aria-label="下一步">→</button><label>速度<select id="speed"><option value="2000">0.5 步/秒</option><option value="1000" selected>1 步/秒</option><option value="500">2 步/秒</option><option value="250">4 步/秒</option></select></label><span id="position" class="mono"></span><input id="seek" type="range" min="0" max="0" value="0" aria-label="Step 进度"></div>
+<div class="workspace"><div class="visual-column"><div id="observation" class="observation"></div><p id="observation-note" class="caption"></p><details id="map-panel"><summary>地图 · 评测覆盖图</summary><p class="caption">目标与参考路线用于评测，不代表模型输入。历史格式的地图来自原始拼接画面。</p><div id="map"></div></details><details><summary>逐步评测记录</summary><div id="step-metrics" class="step-metrics"></div></details></div><aside id="step-panel" class="step-panel"></aside></div>
+<div class="filmstrip" id="filmstrip" aria-label="Step 缩略图"></div>
+</div></section><footer>本页面只展示整理后的实验信息。完整请求、回复与原始证据独立归档。<span id="format-note"></span></footer>
+</main><dialog id="image-dialog"><button id="close-dialog">关闭 ×</button><img id="large-image" alt="放大观察图片"><p id="large-caption"></p></dialog>
+<script type="module" src="app.js"></script></body></html>
