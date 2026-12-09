@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>v2 / v2-1 / v2-2 对照（50/50）</title>
+<style>
+  :root { --bg:#f3efe6; --ink:#1c1a16; --muted:#5c574e; --card:#fffdf8; --line:#d9d0c0; --ok:#146c43; --bad:#8a2f1f; --accent:#0f4c5c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"IBM Plex Sans","Noto Sans SC","Segoe UI",sans-serif; background:radial-gradient(900px 420px at 10% -10%,#e7f0ea 0%,transparent 60%),radial-gradient(700px 380px at 100% 0%,#f7e8d8 0%,transparent 55%),var(--bg); color:var(--ink); line-height:1.45; }
+  main { max-width:1180px; margin:0 auto; padding:36px 20px 80px; }
+  h1 { font-family:"IBM Plex Serif","Source Han Serif SC",Georgia,serif; font-weight:600; font-size:clamp(1.8rem,3vw,2.4rem); margin:0 0 8px; letter-spacing:-0.02em; }
+  .lede { color:var(--muted); max-width:62ch; font-size:1.05rem; margin-bottom:22px; }
+  .verdict { background:#102a32; color:#f4f7f5; padding:18px 20px; border-radius:14px; margin-bottom:28px; box-shadow:0 18px 40px rgba(16,42,50,.18); }
+  .verdict strong { color:#9fe3c5; }
+  .verdict p { margin:0.35rem 0 0; color:#d5e2dd; }
+  .cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:28px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 16px 14px; }
+  .card h2 { margin:0 0 4px; font-size:1.05rem; }
+  .note { color:var(--muted); font-size:0.85rem; margin-bottom:12px; }
+  .metric { display:flex; align-items:baseline; gap:10px; margin-bottom:10px; }
+  .metric span { color:var(--muted); font-size:0.85rem; }
+  .metric strong { font-size:2rem; letter-spacing:-0.03em; }
+  .metric small { color:var(--muted); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; font-size:0.92rem; }
+  .grid2 span { display:block; color:var(--muted); font-size:0.78rem; }
+  .succ { margin-top:12px; font-size:0.88rem; color:var(--muted); }
+  .card a { display:inline-block; margin-top:10px; color:var(--accent); font-size:0.9rem; }
+  section { margin-top:30px; }
+  section h3 { margin:0 0 10px; font-size:1.15rem; }
+  .hint { color:var(--muted); font-size:0.92rem; margin:0 0 12px; max-width:70ch; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:0.9rem; }
+  th,td { padding:9px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th { background:#efe8da; font-weight:600; }
+  tr:last-child td { border-bottom:0; }
+  td.ok { background:#e8f6ee; } td.bad { background:#f8ece8; } td.miss { color:#9a9488; text-align:center; }
+  .ne { font-weight:600; } .meta { color:var(--muted); font-size:0.78rem; }
+  tr.gained td.ep { box-shadow:inset 3px 0 0 var(--ok); } tr.lost td.ep { box-shadow:inset 3px 0 0 var(--bad); }
+  .barwrap { display:grid; grid-template-columns:64px 1fr; gap:8px 12px; align-items:center; margin-bottom:10px; }
+  .bar { display:flex; height:18px; border-radius:999px; overflow:hidden; background:#e7e0d4; }
+  .seg { height:100%; } .lab { font-weight:600; } .leg { grid-column:2; color:var(--muted); font-size:0.82rem; margin-top:-4px; }
+  .filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+  button { border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 12px; cursor:pointer; font:inherit; }
+  button.active { background:#102a32; color:#fff; border-color:#102a32; }
+  .foot { margin-top:28px; color:var(--muted); font-size:0.85rem; }
+  @media (max-width:960px) { .cards { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>v2 / v2-1 / v2-2 对照</h1>
+  <p class="lede">同一批 episode（1,4,7,…,148）。跑 v2-1 是为了检验：v2 成功率不高是不是主要卡在 50 步上限。v2-1 预算 100，合同 <code>next_motion</code>；现已 <b>50/50 跑完</b>。</p>
+  <div class="verdict">
+    <strong>结论（完整 50 条）</strong>
+    <p>放开到 100 步后，max_steps 从 v2 的 29/50 降到 v2-1 的 13/50，平均步数 72.1、墙钟约 6.0 min/ep（v2 约 2.0）。SR 从 <b>0.14 → 0.16</b>（7→8 次成功），没有数量级提升：多出来的步数更多变成更长失败轨迹，而不是稳定多停进 3 m。</p>
+    <p>相对 v2：保住/新增成功 [1, 13, 19, 85, 100, 121, 127, 136]；丢掉 [10, 37, 64]；v2-2 成功 [67, 100, 103, 121, 142]。</p>
+  </div>
+  <div class="cards">
+    <article class="card">
+      <h2>v2 · delegation</h2>
+      <div class="note">完整 50 条 · 预算 50</div>
+      <div class="metric"><span>SR</span><strong>14.0%</strong><small>7/50</small></div>
+      <div class="grid2">
+        <div><span>SPL</span><b>0.13</b></div>
+        <div><span>OSR</span><b>14.0%</b></div>
+        <div><span>NE</span><b>7.58 m</b></div>
+        <div><span>平均步数</span><b>43.0</b></div>
+        <div><span>平均墙钟</span><b>2.0 min</b></div>
+        <div><span>max_steps</span><b>29/50</b></div>
+      </div>
+      <div class="succ">成功：ep1, ep10, ep37, ep64, ep85, ep100, ep136</div>
+      <a href="../../reports/runs/v2_delegation/2026-11-05_2154_fifty/91e15b0a8610447e/index.html">打开跑次报告</a>
+    </article>
+    <article class="card">
+      <h2>v2-1 · next_motion</h2>
+      <div class="note">完整 50 条 · 预算 100</div>
+      <div class="metric"><span>SR</span><strong>16.0%</strong><small>8/50</small></div>
+      <div class="grid2">
+        <div><span>SPL</span><b>0.12</b></div>
+        <div><span>OSR</span><b>20.0%</b></div>
+        <div><span>NE</span><b>8.17 m</b></div>
+        <div><span>平均步数</span><b>72.1</b></div>
+        <div><span>平均墙钟</span><b>6.0 min</b></div>
+        <div><span>max_steps</span><b>13/50</b></div>
+      </div>
+      <div class="succ">成功：ep1, ep13, ep19, ep85, ep100, ep121, ep127, ep136</div>
+      <a href="../../reports/runs/v2-1_next_motion/2026-11-17_2155_fifty_100/7e8d70fbc79ca541/index.html">打开跑次报告</a>
+    </article>
+    <article class="card">
+      <h2>v2-2 · four_view</h2>
+      <div class="note">完整 50 条 · 预算 50</div>
+      <div class="metric"><span>SR</span><strong>10.0%</strong><small>5/50</small></div>
+      <div class="grid2">
+        <div><span>SPL</span><b>0.09</b></div>
+        <div><span>OSR</span><b>12.0%</b></div>
+        <div><span>NE</span><b>8.11 m</b></div>
+        <div><span>平均步数</span><b>49.6</b></div>
+        <div><span>平均墙钟</span><b>2.1 min</b></div>
+        <div><span>max_steps</span><b>42/50</b></div>
+      </div>
+      <div class="succ">成功：ep67, ep100, ep103, ep121, ep142</div>
+      <a href="../../reports/runs/v2-2_four_view/2026-11-09_1335_fifty/2d26ad66bfcf974f/index.html">打开跑次报告</a>
+    </article></div>
+  <section>
+    <h3>同 50 条对照</h3>
+    <p class="hint">三版均为完整 50 条（同一 id 集合）。</p>
+    <table>
+      <thead><tr><th>版本</th><th>SR</th><th>SPL</th><th>OSR</th><th>NE</th><th>平均步数</th><th>planner_stop</th><th>max_steps</th><th>成功 ep</th></tr></thead>
+      <tbody><tr><th>v2</th><td>14.0%</td><td>0.13</td><td>14.0%</td><td>7.58</td><td>43.0</td><td>20</td><td>29</td><td>ep1, ep10, ep37, ep64, ep85, ep100, ep136</td></tr><tr><th>v2-1</th><td>16.0%</td><td>0.12</td><td>20.0%</td><td>8.17</td><td>72.1</td><td>37</td><td>13</td><td>ep1, ep13, ep19, ep85, ep100, ep121, ep127, ep136</td></tr><tr><th>v2-2</th><td>10.0%</td><td>0.09</td><td>12.0%</td><td>8.11</td><td>49.6</td><td>8</td><td>42</td><td>ep67, ep100, ep103, ep121, ep142</td></tr></tbody>
+    </table>
+  </section>
+  <section>
+    <h3>怎么停的</h3>
+    <p class="hint">v2 / v2-2 大量撞 50 步上限；v2-1@100 后 max_steps 变少，Planner STOP 更多（多数仍失败）。</p>
+    <div class="barwrap"><div class="lab">v2</div><div class="bar"><div class="seg" style="width:58.0%;background:#b45309" title="max_steps: 29"></div><div class="seg" style="width:40.0%;background:#1f6f5b" title="planner_stop: 20"></div><div class="seg" style="width:2.0%;background:#6b7280" title="walker_stop_loop: 1"></div></div><div class="leg">max_steps 29 · planner_stop 20 · walker_stop_loop 1</div></div><div class="barwrap"><div class="lab">v2-1</div><div class="bar"><div class="seg" style="width:26.0%;background:#b45309" title="max_steps: 13"></div><div class="seg" style="width:74.0%;background:#1f6f5b" title="planner_stop: 37"></div></div><div class="leg">max_steps 13 · planner_stop 37</div></div><div class="barwrap"><div class="lab">v2-2</div><div class="bar"><div class="seg" style="width:16.0%;background:#1f6f5b" title="planner_stop: 8"></div><div class="seg" style="width:84.0%;background:#b45309" title="max_steps: 42"></div></div><div class="leg">planner_stop 8 · max_steps 42</div></div>
+  </section>
+  <section>
+    <h3>逐条 NE / 步数 / 终止</h3>
+    <p class="hint">绿成功，浅红失败。左侧竖线：相对 v2，绿=v2-1 新成功，红=v2 成功但 v2-1 丢掉。</p>
+    <div class="filters">
+      <button class="active" data-filter="all">全部</button>
+      <button data-filter="gained">v2-1 新成功</button>
+      <button data-filter="lost">v2 成功 / v2-1 失败</button>
+    </div>
+    <div style="overflow:auto"><table id="ep-table"><thead><tr><th>episode</th><th>v2</th><th>v2-1</th><th>v2-2</th></tr></thead><tbody><tr class=""><td class="ep">ep1</td><td class="ok"><div class="ne">0.73 m</div><div class="meta">51 步 · max_steps</div></td><td class="ok"><div class="ne">1.46 m</div><div class="meta">59 步 · planner_stop</div></td><td class="bad"><div class="ne">10.41 m</div><div class="meta">47 步 · planner_stop</div></td></tr><tr class=""><td class="ep">ep4</td><td class="bad"><div class="ne">3.79 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">10.57 m</div><div class="meta">96 步 · planner_stop</div></td><td class="bad"><div class="ne">9.30 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep7</td><td class="bad"><div class="ne">5.50 m</div><div class="meta">45 步 · planner_stop</div></td><td class="bad"><div class="ne">8.02 m</div><div class="meta">27 步 · planner_stop</div></td><td class="bad"><div class="ne">9.14 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class="lost"><td class="ep">ep10</td><td class="ok"><div class="ne">2.89 m</div><div class="meta">41 步 · planner_stop</div></td><td class="bad"><div class="ne">4.39 m</div><div class="meta">47 步 · planner_stop</div></td><td class="bad"><div class="ne">4.64 m</div><div class="meta">48 步 · planner_stop</div></td></tr><tr class="gained"><td class="ep">ep13</td><td class="bad"><div class="ne">12.00 m</div><div class="meta">51 步 · max_steps</div></td><td class="ok"><div class="ne">0.68 m</div><div class="meta">101 步 · max_steps</div></td><td class="bad"><div class="ne">8.75 m</div><div class="meta">39 步 · planner_stop</div></td></tr><tr class=""><td class="ep">ep16</td><td class="bad"><div class="ne">8.61 m</div><div class="meta">3 步 · planner_stop</div></td><td class="bad"><div class="ne">8.61 m</div><div class="meta">3 步 · planner_stop</div></td><td class="bad"><div class="ne">9.34 m</div><div class="meta">42 步 · planner_stop</div></td></tr><tr class="gained"><td class="ep">ep19</td><td class="bad"><div class="ne">11.57 m</div><div class="meta">43 步 · planner_stop</div></td><td class="ok"><div class="ne">1.65 m</div><div class="meta">93 步 · planner_stop</div></td><td class="bad"><div class="ne">9.82 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep22</td><td class="bad"><div class="ne">7.88 m</div><div class="meta">24 步 · planner_stop</div></td><td class="bad"><div class="ne">9.31 m</div><div class="meta">24 步 · planner_stop</div></td><td class="bad"><div class="ne">9.76 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep25</td><td class="bad"><div class="ne">14.06 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">13.47 m</div><div class="meta">101 步 · max_steps</div></td><td class="bad"><div class="ne">13.29 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep28</td><td class="bad"><div class="ne">5.60 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">12.55 m</div><div class="meta">101 步 · max_steps</div></td><td class="bad"><div class="ne">11.05 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep31</td><td class="bad"><div class="ne">7.93 m</div><div class="meta">23 步 · planner_stop</div></td><td class="bad"><div class="ne">5.71 m</div><div class="meta">54 步 · planner_stop</div></td><td class="bad"><div class="ne">4.64 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep34</td><td class="bad"><div class="ne">6.77 m</div><div class="meta">29 步 · planner_stop</div></td><td class="bad"><div class="ne">7.65 m</div><div class="meta">76 步 · planner_stop</div></td><td class="bad"><div class="ne">6.58 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class="lost"><td class="ep">ep37</td><td class="ok"><div class="ne">0.38 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">4.93 m</div><div class="meta">61 步 · planner_stop</div></td><td class="bad"><div class="ne">8.49 m</div><div class="meta">23 步 · planner_stop</div></td></tr><tr class=""><td class="ep">ep40</td><td class="bad"><div class="ne">8.76 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">7.16 m</div><div class="meta">101 步 · max_steps</div></td><td class="bad"><div class="ne">13.76 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep43</td><td class="bad"><div class="ne">8.58 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">16.92 m</div><div class="meta">101 步 · max_steps</div></td><td class="bad"><div class="ne">10.40 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep46</td><td class="bad"><div class="ne">9.45 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">4.47 m</div><div class="meta">101 步 · max_steps</div></td><td class="bad"><div class="ne">6.55 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep49</td><td class="bad"><div class="ne">9.89 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">20.51 m</div><div class="meta">93 步 · planner_stop</div></td><td class="bad"><div class="ne">12.22 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep52</td><td class="bad"><div class="ne">13.64 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">10.90 m</div><div class="meta">101 步 · max_steps</div></td><td class="bad"><div class="ne">13.05 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep55</td><td class="bad"><div class="ne">17.27 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">17.76 m</div><div class="meta">99 步 · planner_stop</div></td><td class="bad"><div class="ne">12.13 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep58</td><td class="bad"><div class="ne">5.27 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">5.05 m</div><div class="meta">75 步 · planner_stop</div></td><td class="bad"><div class="ne">3.42 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep61</td><td class="bad"><div class="ne">8.53 m</div><div class="meta">29 步 · planner_stop</div></td><td class="bad"><div class="ne">8.13 m</div><div class="meta">101 步 · max_steps</div></td><td class="bad"><div class="ne">8.19 m</div><div class="meta">49 步 · planner_stop</div></td></tr><tr class="lost"><td class="ep">ep64</td><td class="ok"><div class="ne">2.13 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">5.50 m</div><div class="meta">101 步 · max_steps</div></td><td class="bad"><div class="ne">5.82 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep67</td><td class="bad"><div class="ne">12.50 m</div><div class="meta">49 步 · planner_stop</div></td><td class="bad"><div class="ne">4.32 m</div><div class="meta">99 步 · planner_stop</div></td><td class="ok"><div class="ne">2.63 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep70</td><td class="bad"><div class="ne">15.89 m</div><div class="meta">39 步 · planner_stop</div></td><td class="bad"><div class="ne">16.35 m</div><div class="meta">68 步 · planner_stop</div></td><td class="bad"><div class="ne">13.25 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep73</td><td class="bad"><div class="ne">9.27 m</div><div class="meta">11 步 · walker_stop_loop</div></td><td class="bad"><div class="ne">11.90 m</div><div class="meta">66 步 · planner_stop</div></td><td class="bad"><div class="ne">9.27 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep76</td><td class="bad"><div class="ne">6.25 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">5.57 m</div><div class="meta">44 步 · planner_stop</div></td><td class="bad"><div class="ne">10.61 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep79</td><td class="bad"><div class="ne">5.90 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">6.17 m</div><div class="meta">91 步 · planner_stop</div></td><td class="bad"><div class="ne">5.97 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep82</td><td class="bad"><div class="ne">16.69 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">13.87 m</div><div class="meta">101 步 · max_steps</div></td><td class="bad"><div class="ne">19.19 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep85</td><td class="ok"><div class="ne">1.94 m</div><div class="meta">33 步 · planner_stop</div></td><td class="ok"><div class="ne">2.31 m</div><div class="meta">31 步 · planner_stop</div></td><td class="bad"><div class="ne">6.43 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep88</td><td class="bad"><div class="ne">7.23 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">12.17 m</div><div class="meta">73 步 · planner_stop</div></td><td class="bad"><div class="ne">11.03 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep91</td><td class="bad"><div class="ne">4.83 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">6.88 m</div><div class="meta">42 步 · planner_stop</div></td><td class="bad"><div class="ne">7.59 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep94</td><td class="bad"><div class="ne">14.74 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">12.71 m</div><div class="meta">83 步 · planner_stop</div></td><td class="bad"><div class="ne">15.61 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep97</td><td class="bad"><div class="ne">6.12 m</div><div class="meta">45 步 · planner_stop</div></td><td class="bad"><div class="ne">15.68 m</div><div class="meta">93 步 · planner_stop</div></td><td class="bad"><div class="ne">3.15 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep100</td><td class="ok"><div class="ne">1.78 m</div><div class="meta">51 步 · max_steps</div></td><td class="ok"><div class="ne">0.62 m</div><div class="meta">61 步 · planner_stop</div></td><td class="ok"><div class="ne">1.92 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep103</td><td class="bad"><div class="ne">9.18 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">3.67 m</div><div class="meta">101 步 · max_steps</div></td><td class="ok"><div class="ne">2.88 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep106</td><td class="bad"><div class="ne">3.42 m</div><div class="meta">37 步 · planner_stop</div></td><td class="bad"><div class="ne">7.11 m</div><div class="meta">56 步 · planner_stop</div></td><td class="bad"><div class="ne">6.45 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep109</td><td class="bad"><div class="ne">6.34 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">10.69 m</div><div class="meta">67 步 · planner_stop</div></td><td class="bad"><div class="ne">10.69 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep112</td><td class="bad"><div class="ne">3.22 m</div><div class="meta">23 步 · planner_stop</div></td><td class="bad"><div class="ne">4.96 m</div><div class="meta">53 步 · planner_stop</div></td><td class="bad"><div class="ne">6.85 m</div><div class="meta">43 步 · planner_stop</div></td></tr><tr class=""><td class="ep">ep115</td><td class="bad"><div class="ne">4.96 m</div><div class="meta">50 步 · planner_stop</div></td><td class="bad"><div class="ne">5.89 m</div><div class="meta">28 步 · planner_stop</div></td><td class="bad"><div class="ne">3.75 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep118</td><td class="bad"><div class="ne">5.16 m</div><div class="meta">15 步 · planner_stop</div></td><td class="bad"><div class="ne">5.11 m</div><div class="meta">11 步 · planner_stop</div></td><td class="bad"><div class="ne">5.13 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class="gained"><td class="ep">ep121</td><td class="bad"><div class="ne">3.41 m</div><div class="meta">19 步 · planner_stop</div></td><td class="ok"><div class="ne">0.29 m</div><div class="meta">43 步 · planner_stop</div></td><td class="ok"><div class="ne">1.47 m</div><div class="meta">45 步 · planner_stop</div></td></tr><tr class=""><td class="ep">ep124</td><td class="bad"><div class="ne">10.06 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">6.59 m</div><div class="meta">101 步 · max_steps</div></td><td class="bad"><div class="ne">9.27 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class="gained"><td class="ep">ep127</td><td class="bad"><div class="ne">3.93 m</div><div class="meta">27 步 · planner_stop</div></td><td class="ok"><div class="ne">1.21 m</div><div class="meta">77 步 · planner_stop</div></td><td class="bad"><div class="ne">3.94 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep130</td><td class="bad"><div class="ne">6.07 m</div><div class="meta">41 步 · planner_stop</div></td><td class="bad"><div class="ne">7.73 m</div><div class="meta">27 步 · planner_stop</div></td><td class="bad"><div class="ne">7.68 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep133</td><td class="bad"><div class="ne">11.80 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">14.41 m</div><div class="meta">100 步 · planner_stop</div></td><td class="bad"><div class="ne">9.22 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep136</td><td class="ok"><div class="ne">0.48 m</div><div class="meta">43 步 · planner_stop</div></td><td class="ok"><div class="ne">1.99 m</div><div class="meta">51 步 · planner_stop</div></td><td class="bad"><div class="ne">3.81 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep139</td><td class="bad"><div class="ne">13.64 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">16.34 m</div><div class="meta">101 步 · max_steps</div></td><td class="bad"><div class="ne">11.98 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep142</td><td class="bad"><div class="ne">5.72 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">10.38 m</div><div class="meta">73 步 · planner_stop</div></td><td class="ok"><div class="ne">0.42 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep145</td><td class="bad"><div class="ne">8.96 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">10.43 m</div><div class="meta">90 步 · planner_stop</div></td><td class="bad"><div class="ne">7.19 m</div><div class="meta">51 步 · max_steps</div></td></tr><tr class=""><td class="ep">ep148</td><td class="bad"><div class="ne">8.12 m</div><div class="meta">51 步 · max_steps</div></td><td class="bad"><div class="ne">7.75 m</div><div class="meta">59 步 · planner_stop</div></td><td class="bad"><div class="ne">7.35 m</div><div class="meta">51 步 · max_steps</div></td></tr></tbody></table></div>
+  </section>
+  <p class="foot">数据：v2 <code>2026-11-05_2154_fifty</code>；v2-1 <code>2026-11-17_2155_fifty_100</code>（50/50）；v2-2 <code>2026-11-09_1335_fifty</code>。更新于 2026-11-19。</p>
+</main>
+<script>
+  const buttons=[...document.querySelectorAll('.filters button')];
+  const rows=[...document.querySelectorAll('#ep-table tbody tr')];
+  buttons.forEach(btn=>btn.addEventListener('click',()=>{
+    buttons.forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+    const f=btn.dataset.filter;
+    rows.forEach(r=>{
+      let show=true;
+      if(f==='gained') show=r.classList.contains('gained');
+      if(f==='lost') show=r.classList.contains('lost');
+      r.style.display=show?'':'none';
+    });
+  }));
+</script>
+</body></html>

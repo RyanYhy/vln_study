@@ -2,6 +2,13 @@
 import hashlib
 from pathlib import Path
 
+from leg import (
+    ACTION_BUDGET,
+    BLOCKED_DISTANCE_M,
+    BLOCKED_LIMIT,
+    LEG_ACTION_LIMIT,
+    YAW_DIRECTION_CHANGES,
+)
 from topics.new_baseline.resume import Checkpoint as BaselineCheckpoint
 from topics.new_baseline.resume import find_previous_run, parse_ids, settings_match
 
@@ -37,8 +44,11 @@ def run_settings(args, topic_dir):
         "api_history_len": args.api_history_len,
         "record_format": "v2",
         "delegation": {
-            "action_budget": 50, "leg_action_limit": 10, "blocked_limit": 3,
-            "blocked_distance_m": 0.02, "yaw_direction_changes": 2,
+            "action_budget": ACTION_BUDGET,
+            "leg_action_limit": LEG_ACTION_LIMIT,
+            "blocked_limit": BLOCKED_LIMIT,
+            "blocked_distance_m": BLOCKED_DISTANCE_M,
+            "yaw_direction_changes": YAW_DIRECTION_CHANGES,
         },
         "policy_sha256": hashlib.sha256((root / "topics/new_baseline/policy.py").read_bytes()).hexdigest(),
         "planner_sha256": hashlib.sha256((Path(topic_dir) / "planner_text.py").read_bytes()).hexdigest(),

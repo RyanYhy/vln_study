@@ -2,7 +2,7 @@
 data/
 results/
 topics/*/results/
-experiments/
+probes/*/results/
 assets/view_episode_frames/
 .env
 __pycache__/

@@ -9,6 +9,9 @@
 
 | 日期 | 文件 | Topic | 跑次 | 一句话 |
 |------|------|-------|------|--------|
+| 2026-11-19 | [2026-11-19_v2-2-2_escape_stuck_escape.md](2026-11-19_v2-2-2_escape_stuck_escape.md) | v2-2-2_escape | `2026-11-19_1145_stuck_escape` | 4 条探针 SR 0.75；仅 ep7 触发 escape 一次，拧开后仍 Planner STOP（NE 5.24）；另三条成功未用 escape |
+| 2026-11-19 | [2026-11-18_v2_vs_v2-1_vs_v2-2_fifty.md](2026-11-18_v2_vs_v2-1_vs_v2-2_fifty.md) · [对照 HTML](2026-11-18_v2_vs_v2-1_vs_v2-2_compare.html) | v2 / v2-1 / v2-2 | fifty / fifty_100（50/50） | 100 步 SR 0.14→0.16；max_steps 下降，墙钟约 3× |
+| 2026-11-16 | [2026-11-16_probe_free_space_offline1.md](2026-11-16_probe_free_space_offline1.md) | probe_free_space | `2026-11-16_2014_offline1` | 20 step 离线：rgb_depth 最好；rgb_map 误判能走升到 0.35；等用户选闭环变体 |
 | 2026-11-13 | [2026-11-13_v2-2_fifty_what_to_change.md](2026-11-13_v2-2_fifty_what_to_change.md) | v2-2_four_view | `2026-11-09_1335_fifty` | 先补近处能不能走；v2-3 先不改成拓扑或深度 |
 | 2026-11-13 | [2026-11-13_v2_delegation_vs_v2-1_v2-2.md](2026-11-13_v2_delegation_vs_v2-1_v2-2.md) | v2_delegation / v2-1 / v2-2 | 合同对照 | `image_side` 换成 `next_motion`；v2-2 再加四向图、90/180/-90 和 STOP 复核 |
 | 2026-11-13 | [2026-11-13_v2-2_four_view_fifty.md](2026-11-13_v2-2_four_view_fifty.md) | v2-2_four_view | `2026-11-09_1335_fifty` | 同一 50 条 SR 0.10、Oracle 0.12、NE 8.11；转向占一半动作 |

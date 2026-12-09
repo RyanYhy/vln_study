@@ -29,27 +29,28 @@ python src/eval_baseline.py --episode_ids 1 --max_episodes 1
 
 ```
 vln/
-├── topics/              # 研究方向（policy + run + results/）
-│   ├── baseline/
-│   ├── spatial_cn/
-│   ├── eval_spatial/
-│   ├── eval_spatial_alias/
-│   ├── eval_spatial_subgoal/
-│   └── eval_spatial_stop/
-├── api/                 # 旧策略（兼容；新实验请用 topics/）
-├── src/
-│   ├── evaluator.py     # 共享 Habitat 循环 + ModelTurn 审计输出
-│   ├── model_turn.py
-│   └── policy_base.py
+├── topics/              # 每个实验一套 policy + run + results/
+│   ├── baseline/        # 以及 spatial_cn、eval_spatial 及其 alias / subgoal / stop / stages / commit_stop
+│   ├── new_baseline/    # 当前 50 条对照基线
+│   ├── v1_subinstruction/
+│   ├── v2_delegation/   # 以及 v2-1_next_motion、v2-2_four_view、v2-2-2、v2-2-2_escape、v2-3_place_sentence
+│   ├── manual_prompt/
+│   └── step_budget_test/
+├── probes/              # 离线诊断，不出 SR
+├── tools/               # 记录格式与 HTML 报告
+├── reports/             # 生成的 HTML 报告（不上传）
+├── api/                 # 旧策略。新实验用 topics/
+├── src/                 # 共享评测循环。src/eval_*.py 是旧入口，仍可用
 ├── config/              # Habitat 配置
 ├── scripts/             # 键盘操控、API 单测、可视化
-├── experiments/         # 探索性小实验（多视角、图像标注）
-├── results/val_unseen/  # 按实验 ID 存放结果
+├── results/val_unseen/  # 旧入口的结果（不上传）
 ├── assets/              # 字体、截帧等资源
-├── docs/                # 论文笔记与实验索引
+├── docs/                # 实验索引与跑次分析
 ├── .env.example         # API 配置模板
 └── README.md
 ```
+
+科研笔记在旁边的 `vln_research/`，不在本仓库里。
 
 ## 实验一览
 

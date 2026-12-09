@@ -17,8 +17,10 @@
 | `eval_spatial_commit_stop` | `topics/eval_spatial_commit_stop/run.py` | `topics/eval_spatial_commit_stop/policy.py` | `topics/eval_spatial_commit_stop/results/<run_id>/` |
 | `v1_subinstruction` | `topics/v1_subinstruction/run.py` | `topics/v1_subinstruction/policy.py` | `topics/v1_subinstruction/results/<run_id>/` |
 | `v2_delegation` | `topics/v2_delegation/run.py` | 走路正文仍是 `topics/new_baseline/policy.py`；Planner 在 `planner_text.py` | `topics/v2_delegation/results/<run_id>/` |
-| `v2-1_next_motion` | `topics/v2-1_next_motion/run.py` | 同上，执行字段改为 `next_motion` | `topics/v2-1_next_motion/results/<run_id>/` |
+| `v2-1_next_motion` | `topics/v2-1_next_motion/run.py` | 同上，执行字段改为 `next_motion`。当前动作预算是 `leg.py` 的 `ACTION_BUDGET = 100`，`resume.py` 从这里读取。2026-11 的 fifty 跑次是 50 步，结果目录保留；要重跑 50 步，把 `ACTION_BUDGET` 改回 50 | `topics/v2-1_next_motion/results/<run_id>/` |
 | `v2-2_four_view` | `topics/v2-2_four_view/run.py` | 同上。`look_around` 取四向图后才能选 90°、180°、-90°；前视 STOP 先用四向图确认 | `topics/v2-2_four_view/results/<run_id>/` |
+| `v2-2-2` | `topics/v2-2-2/run.py` | 相对 v2-2：去掉 STOP 二次确认；取消四向图解锁 90/180/-90；`turn_around` 仅当原指令含掉头用语且整集一次 | `topics/v2-2-2/results/<run_id>/` |
+| `v2-2-2_escape` | `topics/v2-2-2_escape/run.py` | 相对 v2-2-2：`blocked_forward` 进唯一 escape phase（±60° 图 → left\|right → 转 60°+前进 1）；冷却 5 步、每集最多 5 次 | `topics/v2-2-2_escape/results/<run_id>/` |
 | `v2-3_place_sentence` | `topics/v2-3_place_sentence/run.py` | 低层只看地点句；原始指令按阶段推进；平常最多 4 张当前阶段前视；最后阶段的 STOP 复核才附上已结束阶段。评测循环 70 步 | `topics/v2-3_place_sentence/results/<run_id>/` |
 
 每次运行自动生成 `run_id`（时间戳 + 可选 `--tag`），**不会覆盖**历史跑次。
@@ -114,15 +116,7 @@ python src/eval_legacy.py
 - `--max_episodes` / `--repeat`
 - `--api_max_actions`：单次 API 返回最多执行几个动作
 
-## 4. 探索性实验
-
-| 路径 | 内容 |
-|------|------|
-| `experiments/more_view/` | 多视角采样相关结果 |
-| `experiments/photo_deal/` | 图像区域标注工具与样例 |
-| `experiments/photo_deal/script/annotate_region.py` | 标注脚本 |
-
-## 5. 相关文档
+## 4. 相关文档
 
 - 项目入口：[README.md](../README.md)
 - 论文与方向：[VLN_Prompt_Engineering_Papers.md](VLN_Prompt_Engineering_Papers.md)

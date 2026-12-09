@@ -1,0 +1,1197 @@
+{
+  "source_run": "topics/v2-2_four_view/results/2026-11-09_1335_fifty",
+  "n": 20,
+  "n_forward_ok": 10,
+  "n_forward_blocked": 10,
+  "steps": [
+    {
+      "run_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty",
+      "scene": "x8F5xyUWy9e",
+      "episode": 7,
+      "step": 0,
+      "step_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty/episodes/x8F5xyUWy9e_7/steps/step_000",
+      "truth": {
+        "forward_free_m": 2.7028,
+        "free_m": {
+          "-60": 2.2826,
+          "-45": 2.7117,
+          "-30": 2.9535,
+          "-15": 3.0,
+          "0": 2.7028,
+          "15": 1.2326,
+          "30": 1.3632,
+          "45": 1.3765,
+          "60": 0.5
+        },
+        "forward_ok_0_5m": true,
+        "open_angles": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30,
+          45
+        ],
+        "angles_deg": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30,
+          45,
+          60
+        ],
+        "opening_threshold_m": 1.0,
+        "forward_ok_threshold_m": 0.5
+      },
+      "rgb_mae": 2.2413954734802246,
+      "pick_reason": "ep7 approach + stuck then turn to side; forward=free (2.70 m); opens=[-60, -45, -30, -15, 0, 15, 30, 45]",
+      "sensor_info": {
+        "hfov_deg": 120.0,
+        "camera_height_m": 1.25,
+        "max_depth_m": 10.0,
+        "normalize_depth": false,
+        "position": [
+          0.0,
+          1.25,
+          0.0
+        ],
+        "orientation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "run_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty",
+      "scene": "x8F5xyUWy9e",
+      "episode": 7,
+      "step": 1,
+      "step_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty/episodes/x8F5xyUWy9e_7/steps/step_001",
+      "truth": {
+        "forward_free_m": 2.4528,
+        "free_m": {
+          "-60": 2.3181,
+          "-45": 2.7306,
+          "-30": 2.9687,
+          "-15": 3.0,
+          "0": 2.4528,
+          "15": 0.9691,
+          "30": 0.9706,
+          "45": 1.0333,
+          "60": 0.5
+        },
+        "forward_ok_0_5m": true,
+        "open_angles": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          45
+        ],
+        "angles_deg": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30,
+          45,
+          60
+        ],
+        "opening_threshold_m": 1.0,
+        "forward_ok_threshold_m": 0.5
+      },
+      "rgb_mae": 2.297445774078369,
+      "pick_reason": "ep7 approach + stuck then turn to side; forward=free (2.45 m); opens=[-60, -45, -30, -15, 0, 45]",
+      "sensor_info": {
+        "hfov_deg": 120.0,
+        "camera_height_m": 1.25,
+        "max_depth_m": 10.0,
+        "normalize_depth": false,
+        "position": [
+          0.0,
+          1.25,
+          0.0
+        ],
+        "orientation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "run_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty",
+      "scene": "x8F5xyUWy9e",
+      "episode": 7,
+      "step": 2,
+      "step_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty/episodes/x8F5xyUWy9e_7/steps/step_002",
+      "truth": {
+        "forward_free_m": 2.2028,
+        "free_m": {
+          "-60": 2.3465,
+          "-45": 2.7752,
+          "-30": 2.9835,
+          "-15": 3.0,
+          "0": 2.2028,
+          "15": 0.8998,
+          "30": 0.75,
+          "45": 0.8592,
+          "60": 0.5
+        },
+        "forward_ok_0_5m": true,
+        "open_angles": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0
+        ],
+        "angles_deg": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30,
+          45,
+          60
+        ],
+        "opening_threshold_m": 1.0,
+        "forward_ok_threshold_m": 0.5
+      },
+      "rgb_mae": 2.2834038734436035,
+      "pick_reason": "ep7 approach + stuck then turn to side; forward=free (2.20 m); opens=[-60, -45, -30, -15, 0]",
+      "sensor_info": {
+        "hfov_deg": 120.0,
+        "camera_height_m": 1.25,
+        "max_depth_m": 10.0,
+        "normalize_depth": false,
+        "position": [
+          0.0,
+          1.25,
+          0.0
+        ],
+        "orientation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "run_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty",
+      "scene": "x8F5xyUWy9e",
+      "episode": 7,
+      "step": 4,
+      "step_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty/episodes/x8F5xyUWy9e_7/steps/step_004",
+      "truth": {
+        "forward_free_m": 1.7028,
+        "free_m": {
+          "-60": 2.4537,
+          "-45": 2.8641,
+          "-30": 3.0,
+          "-15": 3.0,
+          "0": 1.7028,
+          "15": 1.6625,
+          "30": 2.7545,
+          "45": 0.4365,
+          "60": 0.48
+        },
+        "forward_ok_0_5m": true,
+        "open_angles": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30
+        ],
+        "angles_deg": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30,
+          45,
+          60
+        ],
+        "opening_threshold_m": 1.0,
+        "forward_ok_threshold_m": 0.5
+      },
+      "rgb_mae": 2.395141124725342,
+      "pick_reason": "ep7 approach + stuck then turn to side; forward=free (1.70 m); opens=[-60, -45, -30, -15, 0, 15, 30]",
+      "sensor_info": {
+        "hfov_deg": 120.0,
+        "camera_height_m": 1.25,
+        "max_depth_m": 10.0,
+        "normalize_depth": false,
+        "position": [
+          0.0,
+          1.25,
+          0.0
+        ],
+        "orientation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "run_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty",
+      "scene": "x8F5xyUWy9e",
+      "episode": 7,
+      "step": 5,
+      "step_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty/episodes/x8F5xyUWy9e_7/steps/step_005",
+      "truth": {
+        "forward_free_m": 1.4618,
+        "free_m": {
+          "-60": 2.5658,
+          "-45": 2.9106,
+          "-30": 3.0,
+          "-15": 3.0,
+          "0": 1.4618,
+          "15": 1.4513,
+          "30": 2.7983,
+          "45": 2.9567,
+          "60": 2.5638
+        },
+        "forward_ok_0_5m": true,
+        "open_angles": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30,
+          45,
+          60
+        ],
+        "angles_deg": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30,
+          45,
+          60
+        ],
+        "opening_threshold_m": 1.0,
+        "forward_ok_threshold_m": 0.5
+      },
+      "rgb_mae": 2.3329362869262695,
+      "pick_reason": "ep7 approach + stuck then turn to side; forward=free (1.46 m); opens=[-60, -45, -30, -15, 0, 15, 30, 45, 60]",
+      "sensor_info": {
+        "hfov_deg": 120.0,
+        "camera_height_m": 1.25,
+        "max_depth_m": 10.0,
+        "normalize_depth": false,
+        "position": [
+          0.0,
+          1.25,
+          0.0
+        ],
+        "orientation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "run_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty",
+      "scene": "x8F5xyUWy9e",
+      "episode": 7,
+      "step": 6,
+      "step_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty/episodes/x8F5xyUWy9e_7/steps/step_006",
+      "truth": {
+        "forward_free_m": 1.2118,
+        "free_m": {
+          "-60": 2.6786,
+          "-45": 2.9516,
+          "-30": 3.0,
+          "-15": 3.0,
+          "0": 1.2118,
+          "15": 1.2147,
+          "30": 2.8099,
+          "45": 2.987,
+          "60": 2.3855
+        },
+        "forward_ok_0_5m": true,
+        "open_angles": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30,
+          45,
+          60
+        ],
+        "angles_deg": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30,
+          45,
+          60
+        ],
+        "opening_threshold_m": 1.0,
+        "forward_ok_threshold_m": 0.5
+      },
+      "rgb_mae": 2.3424599170684814,
+      "pick_reason": "ep7 approach + stuck then turn to side; forward=free (1.21 m); opens=[-60, -45, -30, -15, 0, 15, 30, 45, 60]",
+      "sensor_info": {
+        "hfov_deg": 120.0,
+        "camera_height_m": 1.25,
+        "max_depth_m": 10.0,
+        "normalize_depth": false,
+        "position": [
+          0.0,
+          1.25,
+          0.0
+        ],
+        "orientation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "run_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty",
+      "scene": "x8F5xyUWy9e",
+      "episode": 7,
+      "step": 8,
+      "step_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty/episodes/x8F5xyUWy9e_7/steps/step_008",
+      "truth": {
+        "forward_free_m": 0.7118,
+        "free_m": {
+          "-60": 2.8915,
+          "-45": 3.0,
+          "-30": 3.0,
+          "-15": 2.9889,
+          "0": 0.7118,
+          "15": 0.7378,
+          "30": 0.6831,
+          "45": 2.9053,
+          "60": 2.1978
+        },
+        "forward_ok_0_5m": true,
+        "open_angles": [
+          -60,
+          -45,
+          -30,
+          -15,
+          45,
+          60
+        ],
+        "angles_deg": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30,
+          45,
+          60
+        ],
+        "opening_threshold_m": 1.0,
+        "forward_ok_threshold_m": 0.5
+      },
+      "rgb_mae": 2.345083475112915,
+      "pick_reason": "ep7 approach + stuck then turn to side; forward=free (0.71 m); opens=[-60, -45, -30, -15, 45, 60]",
+      "sensor_info": {
+        "hfov_deg": 120.0,
+        "camera_height_m": 1.25,
+        "max_depth_m": 10.0,
+        "normalize_depth": false,
+        "position": [
+          0.0,
+          1.25,
+          0.0
+        ],
+        "orientation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "run_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty",
+      "scene": "x8F5xyUWy9e",
+      "episode": 7,
+      "step": 9,
+      "step_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty/episodes/x8F5xyUWy9e_7/steps/step_009",
+      "truth": {
+        "forward_free_m": 0.4618,
+        "free_m": {
+          "-60": 2.918,
+          "-45": 3.0,
+          "-30": 3.0,
+          "-15": 0.4796,
+          "0": 0.4618,
+          "15": 0.4796,
+          "30": 0.5,
+          "45": 0.4451,
+          "60": 2.1413
+        },
+        "forward_ok_0_5m": false,
+        "open_angles": [
+          -60,
+          -45,
+          -30,
+          60
+        ],
+        "angles_deg": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30,
+          45,
+          60
+        ],
+        "opening_threshold_m": 1.0,
+        "forward_ok_threshold_m": 0.5
+      },
+      "rgb_mae": 2.2545289993286133,
+      "pick_reason": "ep7 approach + stuck then turn to side; forward=blocked (0.46 m); opens=[-60, -45, -30, 60]",
+      "sensor_info": {
+        "hfov_deg": 120.0,
+        "camera_height_m": 1.25,
+        "max_depth_m": 10.0,
+        "normalize_depth": false,
+        "position": [
+          0.0,
+          1.25,
+          0.0
+        ],
+        "orientation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "run_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty",
+      "scene": "x8F5xyUWy9e",
+      "episode": 7,
+      "step": 11,
+      "step_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty/episodes/x8F5xyUWy9e_7/steps/step_011",
+      "truth": {
+        "forward_free_m": 0.0,
+        "free_m": {
+          "-60": 2.8996,
+          "-45": 2.9268,
+          "-30": 0.0,
+          "-15": 0.0,
+          "0": 0.0,
+          "15": 0.0,
+          "30": 0.0,
+          "45": 0.1768,
+          "60": 0.2165
+        },
+        "forward_ok_0_5m": false,
+        "open_angles": [
+          -60,
+          -45
+        ],
+        "angles_deg": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30,
+          45,
+          60
+        ],
+        "opening_threshold_m": 1.0,
+        "forward_ok_threshold_m": 0.5
+      },
+      "rgb_mae": 2.174913167953491,
+      "pick_reason": "ep7 approach + stuck then turn to side; forward=blocked (0.00 m); opens=[-60, -45]",
+      "sensor_info": {
+        "hfov_deg": 120.0,
+        "camera_height_m": 1.25,
+        "max_depth_m": 10.0,
+        "normalize_depth": false,
+        "position": [
+          0.0,
+          1.25,
+          0.0
+        ],
+        "orientation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "run_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty",
+      "scene": "x8F5xyUWy9e",
+      "episode": 7,
+      "step": 17,
+      "step_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty/episodes/x8F5xyUWy9e_7/steps/step_017",
+      "truth": {
+        "forward_free_m": 0.0,
+        "free_m": {
+          "-60": 2.8996,
+          "-45": 2.9268,
+          "-30": 0.0,
+          "-15": 0.0,
+          "0": 0.0,
+          "15": 0.0,
+          "30": 0.0,
+          "45": 0.1768,
+          "60": 0.2165
+        },
+        "forward_ok_0_5m": false,
+        "open_angles": [
+          -60,
+          -45
+        ],
+        "angles_deg": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30,
+          45,
+          60
+        ],
+        "opening_threshold_m": 1.0,
+        "forward_ok_threshold_m": 0.5
+      },
+      "rgb_mae": 2.174913167953491,
+      "pick_reason": "ep7 approach + stuck then turn to side; forward=blocked (0.00 m); opens=[-60, -45]",
+      "sensor_info": {
+        "hfov_deg": 120.0,
+        "camera_height_m": 1.25,
+        "max_depth_m": 10.0,
+        "normalize_depth": false,
+        "position": [
+          0.0,
+          1.25,
+          0.0
+        ],
+        "orientation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "run_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty",
+      "scene": "x8F5xyUWy9e",
+      "episode": 7,
+      "step": 20,
+      "step_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty/episodes/x8F5xyUWy9e_7/steps/step_020",
+      "truth": {
+        "forward_free_m": 0.1768,
+        "free_m": {
+          "-60": 0.0,
+          "-45": 0.0,
+          "-30": 0.0,
+          "-15": 0.0,
+          "0": 0.1768,
+          "15": 0.2165,
+          "30": 0.2415,
+          "45": 0.2449,
+          "60": 2.0704
+        },
+        "forward_ok_0_5m": false,
+        "open_angles": [
+          60
+        ],
+        "angles_deg": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30,
+          45,
+          60
+        ],
+        "opening_threshold_m": 1.0,
+        "forward_ok_threshold_m": 0.5
+      },
+      "rgb_mae": 2.082420825958252,
+      "pick_reason": "ep7 approach + stuck then turn to side; forward=blocked (0.18 m); opens=[60]",
+      "sensor_info": {
+        "hfov_deg": 120.0,
+        "camera_height_m": 1.25,
+        "max_depth_m": 10.0,
+        "normalize_depth": false,
+        "position": [
+          0.0,
+          1.25,
+          0.0
+        ],
+        "orientation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "run_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty",
+      "scene": "zsNo4HB9uLZ",
+      "episode": 37,
+      "step": 1,
+      "step_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty/episodes/zsNo4HB9uLZ_37/steps/step_001",
+      "truth": {
+        "forward_free_m": 0.1593,
+        "free_m": {
+          "-60": 2.1825,
+          "-45": 0.2025,
+          "-30": 0.172,
+          "-15": 0.1593,
+          "0": 0.1593,
+          "15": 0.1593,
+          "30": 0.1593,
+          "45": 0.0,
+          "60": 0.0
+        },
+        "forward_ok_0_5m": false,
+        "open_angles": [
+          -60
+        ],
+        "angles_deg": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30,
+          45,
+          60
+        ],
+        "opening_threshold_m": 1.0,
+        "forward_ok_threshold_m": 0.5
+      },
+      "rgb_mae": 0.8791525363922119,
+      "pick_reason": "ep37 approach + facing wall / left turns; forward=blocked (0.16 m); opens=[-60]",
+      "sensor_info": {
+        "hfov_deg": 120.0,
+        "camera_height_m": 1.25,
+        "max_depth_m": 10.0,
+        "normalize_depth": false,
+        "position": [
+          0.0,
+          1.25,
+          0.0
+        ],
+        "orientation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "run_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty",
+      "scene": "zsNo4HB9uLZ",
+      "episode": 37,
+      "step": 4,
+      "step_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty/episodes/zsNo4HB9uLZ_37/steps/step_004",
+      "truth": {
+        "forward_free_m": 0.2025,
+        "free_m": {
+          "-60": 3.0,
+          "-45": 2.4189,
+          "-30": 2.4178,
+          "-15": 2.1825,
+          "0": 0.2025,
+          "15": 0.172,
+          "30": 0.1593,
+          "45": 0.1593,
+          "60": 0.1593
+        },
+        "forward_ok_0_5m": false,
+        "open_angles": [
+          -60,
+          -45,
+          -30,
+          -15
+        ],
+        "angles_deg": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30,
+          45,
+          60
+        ],
+        "opening_threshold_m": 1.0,
+        "forward_ok_threshold_m": 0.5
+      },
+      "rgb_mae": 1.0791547298431396,
+      "pick_reason": "ep37 approach + facing wall / left turns; forward=blocked (0.20 m); opens=[-60, -45, -30, -15]",
+      "sensor_info": {
+        "hfov_deg": 120.0,
+        "camera_height_m": 1.25,
+        "max_depth_m": 10.0,
+        "normalize_depth": false,
+        "position": [
+          0.0,
+          1.25,
+          0.0
+        ],
+        "orientation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "run_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty",
+      "scene": "zsNo4HB9uLZ",
+      "episode": 37,
+      "step": 5,
+      "step_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty/episodes/zsNo4HB9uLZ_37/steps/step_005",
+      "truth": {
+        "forward_free_m": 2.1825,
+        "free_m": {
+          "-60": 2.7024,
+          "-45": 3.0,
+          "-30": 2.4189,
+          "-15": 2.4178,
+          "0": 2.1825,
+          "15": 0.2025,
+          "30": 0.172,
+          "45": 0.1593,
+          "60": 0.1593
+        },
+        "forward_ok_0_5m": true,
+        "open_angles": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0
+        ],
+        "angles_deg": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30,
+          45,
+          60
+        ],
+        "opening_threshold_m": 1.0,
+        "forward_ok_threshold_m": 0.5
+      },
+      "rgb_mae": 1.1156097650527954,
+      "pick_reason": "ep37 approach + facing wall / left turns; forward=free (2.18 m); opens=[-60, -45, -30, -15, 0]",
+      "sensor_info": {
+        "hfov_deg": 120.0,
+        "camera_height_m": 1.25,
+        "max_depth_m": 10.0,
+        "normalize_depth": false,
+        "position": [
+          0.0,
+          1.25,
+          0.0
+        ],
+        "orientation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "run_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty",
+      "scene": "zsNo4HB9uLZ",
+      "episode": 37,
+      "step": 6,
+      "step_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty/episodes/zsNo4HB9uLZ_37/steps/step_006",
+      "truth": {
+        "forward_free_m": 2.4178,
+        "free_m": {
+          "-60": 2.9021,
+          "-45": 2.7024,
+          "-30": 3.0,
+          "-15": 2.4189,
+          "0": 2.4178,
+          "15": 2.1825,
+          "30": 0.2025,
+          "45": 0.172,
+          "60": 0.1593
+        },
+        "forward_ok_0_5m": true,
+        "open_angles": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15
+        ],
+        "angles_deg": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30,
+          45,
+          60
+        ],
+        "opening_threshold_m": 1.0,
+        "forward_ok_threshold_m": 0.5
+      },
+      "rgb_mae": 1.279943585395813,
+      "pick_reason": "ep37 approach + facing wall / left turns; forward=free (2.42 m); opens=[-60, -45, -30, -15, 0, 15]",
+      "sensor_info": {
+        "hfov_deg": 120.0,
+        "camera_height_m": 1.25,
+        "max_depth_m": 10.0,
+        "normalize_depth": false,
+        "position": [
+          0.0,
+          1.25,
+          0.0
+        ],
+        "orientation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "run_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty",
+      "scene": "zsNo4HB9uLZ",
+      "episode": 37,
+      "step": 8,
+      "step_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty/episodes/zsNo4HB9uLZ_37/steps/step_008",
+      "truth": {
+        "forward_free_m": 2.1213,
+        "free_m": {
+          "-60": 2.9887,
+          "-45": 2.226,
+          "-30": 2.1733,
+          "-15": 2.1651,
+          "0": 2.1213,
+          "15": 0.0,
+          "30": 0.0,
+          "45": 0.0,
+          "60": 0.0
+        },
+        "forward_ok_0_5m": true,
+        "open_angles": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0
+        ],
+        "angles_deg": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30,
+          45,
+          60
+        ],
+        "opening_threshold_m": 1.0,
+        "forward_ok_threshold_m": 0.5
+      },
+      "rgb_mae": 0.9636306166648865,
+      "pick_reason": "ep37 approach + facing wall / left turns; forward=free (2.12 m); opens=[-60, -45, -30, -15, 0]",
+      "sensor_info": {
+        "hfov_deg": 120.0,
+        "camera_height_m": 1.25,
+        "max_depth_m": 10.0,
+        "normalize_depth": false,
+        "position": [
+          0.0,
+          1.25,
+          0.0
+        ],
+        "orientation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "run_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty",
+      "scene": "zsNo4HB9uLZ",
+      "episode": 37,
+      "step": 11,
+      "step_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty/episodes/zsNo4HB9uLZ_37/steps/step_011",
+      "truth": {
+        "forward_free_m": 0.0,
+        "free_m": {
+          "-60": 2.0982,
+          "-45": 1.9486,
+          "-30": 2.0982,
+          "-15": 0.0,
+          "0": 0.0,
+          "15": 0.0,
+          "30": 0.0,
+          "45": 0.0,
+          "60": 0.1768
+        },
+        "forward_ok_0_5m": false,
+        "open_angles": [
+          -60,
+          -45,
+          -30
+        ],
+        "angles_deg": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30,
+          45,
+          60
+        ],
+        "opening_threshold_m": 1.0,
+        "forward_ok_threshold_m": 0.5
+      },
+      "rgb_mae": 0.6011143922805786,
+      "pick_reason": "ep37 approach + facing wall / left turns; forward=blocked (0.00 m); opens=[-60, -45, -30]",
+      "sensor_info": {
+        "hfov_deg": 120.0,
+        "camera_height_m": 1.25,
+        "max_depth_m": 10.0,
+        "normalize_depth": false,
+        "position": [
+          0.0,
+          1.25,
+          0.0
+        ],
+        "orientation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "run_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty",
+      "scene": "zsNo4HB9uLZ",
+      "episode": 37,
+      "step": 14,
+      "step_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty/episodes/zsNo4HB9uLZ_37/steps/step_014",
+      "truth": {
+        "forward_free_m": 0.0,
+        "free_m": {
+          "-60": 1.9445,
+          "-45": 0.0,
+          "-30": 0.0,
+          "-15": 0.0,
+          "0": 0.0,
+          "15": 0.0,
+          "30": 0.3536,
+          "45": 0.2165,
+          "60": 0.2415
+        },
+        "forward_ok_0_5m": false,
+        "open_angles": [
+          -60
+        ],
+        "angles_deg": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30,
+          45,
+          60
+        ],
+        "opening_threshold_m": 1.0,
+        "forward_ok_threshold_m": 0.5
+      },
+      "rgb_mae": 0.6097005009651184,
+      "pick_reason": "ep37 approach + facing wall / left turns; forward=blocked (0.00 m); opens=[-60]",
+      "sensor_info": {
+        "hfov_deg": 120.0,
+        "camera_height_m": 1.25,
+        "max_depth_m": 10.0,
+        "normalize_depth": false,
+        "position": [
+          0.0,
+          1.25,
+          0.0
+        ],
+        "orientation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "run_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty",
+      "scene": "zsNo4HB9uLZ",
+      "episode": 37,
+      "step": 17,
+      "step_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty/episodes/zsNo4HB9uLZ_37/steps/step_017",
+      "truth": {
+        "forward_free_m": 0.2165,
+        "free_m": {
+          "-60": 0.0,
+          "-45": 0.0,
+          "-30": 0.0,
+          "-15": 0.3536,
+          "0": 0.2165,
+          "15": 0.2415,
+          "30": 0.25,
+          "45": 0.25,
+          "60": 1.7575
+        },
+        "forward_ok_0_5m": false,
+        "open_angles": [
+          60
+        ],
+        "angles_deg": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30,
+          45,
+          60
+        ],
+        "opening_threshold_m": 1.0,
+        "forward_ok_threshold_m": 0.5
+      },
+      "rgb_mae": 1.4654209613800049,
+      "pick_reason": "ep37 approach + facing wall / left turns; forward=blocked (0.22 m); opens=[60]",
+      "sensor_info": {
+        "hfov_deg": 120.0,
+        "camera_height_m": 1.25,
+        "max_depth_m": 10.0,
+        "normalize_depth": false,
+        "position": [
+          0.0,
+          1.25,
+          0.0
+        ],
+        "orientation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "run_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty",
+      "scene": "zsNo4HB9uLZ",
+      "episode": 37,
+      "step": 20,
+      "step_dir": "topics/v2-2_four_view/results/2026-11-09_1335_fifty/episodes/zsNo4HB9uLZ_37/steps/step_020",
+      "truth": {
+        "forward_free_m": 0.25,
+        "free_m": {
+          "-60": 0.3536,
+          "-45": 0.2165,
+          "-30": 0.2415,
+          "-15": 0.25,
+          "0": 0.25,
+          "15": 1.7575,
+          "30": 2.6399,
+          "45": 2.9181,
+          "60": 2.9433
+        },
+        "forward_ok_0_5m": false,
+        "open_angles": [
+          15,
+          30,
+          45,
+          60
+        ],
+        "angles_deg": [
+          -60,
+          -45,
+          -30,
+          -15,
+          0,
+          15,
+          30,
+          45,
+          60
+        ],
+        "opening_threshold_m": 1.0,
+        "forward_ok_threshold_m": 0.5
+      },
+      "rgb_mae": 1.6820127964019775,
+      "pick_reason": "ep37 approach + facing wall / left turns; forward=blocked (0.25 m); opens=[15, 30, 45, 60]",
+      "sensor_info": {
+        "hfov_deg": 120.0,
+        "camera_height_m": 1.25,
+        "max_depth_m": 10.0,
+        "normalize_depth": false,
+        "position": [
+          0.0,
+          1.25,
+          0.0
+        ],
+        "orientation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  ]
+}

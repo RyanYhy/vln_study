@@ -1,7 +1,9 @@
 """Handback rules for one walker leg. No simulator and no model calls."""
 import math
 
-ACTION_BUDGET = 50
+# 以后跑这个 topic 用 100 步。2026-11 的 fifty 跑次是 50 步，结果目录保留。
+# 要重跑 50 步，只改这里；resume.py 的 action_budget 从这里读取。
+ACTION_BUDGET = 100
 LEG_ACTION_LIMIT = 10
 BLOCKED_LIMIT = 3
 BLOCKED_DISTANCE_M = 0.02
