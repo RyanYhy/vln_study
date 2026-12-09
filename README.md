@@ -1,8 +1,8 @@
 # VLN：零样本 VLM 视觉语言导航（提示词工程）
 
-基于 **Habitat + R2R-VLNCE** 的 VLM API 导航实验框架。用视觉语言模型逐步决策，研究 **Prompt Engineering**（空间对齐、历史帧、costmap、子目标等）。
+基于 **Habitat + R2R-VLNCE** 的 VLM API 导航实验框架。用视觉语言模型逐步决策，研究 prompt、多模态上下文和子指令进度，不训练导航策略。
 
-代码原型来自同级目录 `lq_nav`；本仓库在其上扩展多条实验变体。
+代码在本仓库（GitHub：`RyanYhy/vln_study`）。科研笔记、文献精读与论文复现工作区在旁边的 [`vln_research/`](../vln_research/)（GitHub：[`RyanYhy/vln_research`](https://github.com/RyanYhy/vln_research)），不在本仓库里。
 
 ## 快速开始
 
@@ -12,18 +12,17 @@ cd .
 # 首次：复制并编辑 .env，填入 API_KEY（只需一次）
 cp .env.example .env
 
-# 之后直接跑即可（脚本会自动读取 .env，不用 source）
+# 当前 50 条对照基线（推荐入口）
+python topics/new_baseline/run.py --episode_ids 1 --max_episodes 1 --tag smoke
 
-# 推荐：topic 目录（每次 run 带时间戳，不覆盖）
-python topics/spatial_cn/run.py --episode_ids 1 --max_episodes 1 --tag v1
+# 更早的空间对齐 topic（仍可用）
 python topics/eval_spatial/run.py --episode_ids 1 --max_episodes 1 --tag v1
-python topics/baseline/run.py --episode_ids 1 --max_episodes 1
 
-# 旧入口（仍可用）
+# 旧入口（写到 results/val_unseen/，新实验不要用）
 python src/eval_baseline.py --episode_ids 1 --max_episodes 1
 ```
 
-依赖见 `requirements.txt`；还需本地安装 Habitat / habitat-lab，并准备好 `data/` 下的 MP3D 场景与 R2R-CE 数据。
+依赖见 `requirements.txt`；还需本地安装 Habitat / habitat-lab，并准备好 `data/` 下的 MP3D 场景与 R2R-CE 数据。`data/`、`topics/*/results/`、`reports/`、`.env` 不上传。
 
 ## 目录结构
 
@@ -50,26 +49,19 @@ vln/
 └── README.md
 ```
 
-科研笔记在旁边的 `vln_research/`，不在本仓库里。
-
 ## 实验一览
 
-| 实验 ID | 新入口（推荐） | 旧入口 | 说明 |
-|---------|----------------|--------|------|
-| `baseline` | `topics/baseline/run.py` | `src/eval_baseline.py` | 单帧 RGB + 动作历史 |
-| `spatial_cn` | `topics/spatial_cn/run.py` | `src/eval_spatial_cn.py` | 中文空间对齐 |
-| `eval_spatial` | `topics/eval_spatial/run.py` | — | 英文空间对齐（与 spatial_cn 同规则） |
-| `eval_spatial_alias` | `topics/eval_spatial_alias/run.py` | — | 英文空间对齐，动作输出改为 A–D |
-| `eval_spatial_subgoal` | `topics/eval_spatial_subgoal/run.py` | — | 指令转向=路口子目标（基于 eval_spatial） |
-| `eval_spatial_stop` | `topics/eval_spatial_stop/run.py` | — | 近景才 STOP（基于 eval_spatial） |
-| `eval_spatial_commit_stop` | `topics/eval_spatial_commit_stop/run.py` | — | 快到时估剩余动作，盲执行后 STOP |
-| `history` | — | `src/eval_history.py` | 历史 RGB 帧 |
-| `costmap` | — | `src/eval_costmap.py` | 局部可通行图 |
-| `gpt` | — | `src/eval_gpt.py` | 换模型对照 |
-| `legacy_streamvln` | — | `src/eval_legacy.py` | 旧入口 |
+| 实验 ID | 入口 | 说明 |
+|---------|------|------|
+| `new_baseline` | `topics/new_baseline/run.py` | 当前 50 条对照基线（前视 RGB，最多 2 动作） |
+| `v1_subinstruction` | `topics/v1_subinstruction/run.py` | 子指令 + passed |
+| `v2_delegation` | `topics/v2_delegation/run.py` | Planner 委托低层；后续 `v2-1` / `v2-2` / `v2-2-2` / `v2-2-2_escape` / `v2-3` |
+| `v2-1_next_motion` | `topics/v2-1_next_motion/run.py` | 执行字段改为 `next_motion`；当前动作预算 100 |
+| `manual_prompt` | `topics/manual_prompt/run.py` | 网页人工编辑 prompt / 图片 |
+| `eval_spatial` 等 | `topics/eval_spatial*/run.py` | 早期空间对齐变体（alias / subgoal / stop / stages / commit_stop） |
+| `probes/free_space` | `probes/free_space/` | 离线近处可通行诊断，不出 SR |
 
-更完整的对照表、指标快照与命令示例见 **[docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)**。  
-论文推荐见 **[docs/VLN_Prompt_Engineering_Papers.md](docs/VLN_Prompt_Engineering_Papers.md)**。
+更完整的对照表与命令见 **[docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)**。跑次分析在 **[docs/analyses/](docs/analyses/)**。旧入口 `api/`、`src/eval_*.py` 仍可运行，结果写到 `results/val_unseen/`。
 
 ## API 配置
 
